@@ -1,0 +1,57 @@
+{
+ "format": 1,
+ "fetched": [
+  {
+   "id": "allow-domains",
+   "title": "itdoginfo/allow-domains",
+   "homepage": "https://github.com/itdoginfo/allow-domains",
+   "url": "https://raw.githubusercontent.com/itdoginfo/allow-domains/main/{path}",
+   "license": "У репозитория нет файла LICENSE, в README условий нет (проверено по снимку коммита 24c3137e от 14.09.2026)",
+   "refresh": "upstream меняется примерно раз в неделю; опрашиваем каждые 6 часов",
+   "uses": "Services/*.lst, Categories/*.lst, Russia/*.lst, Ukraine/*.lst (имена), Subnets/IPv4|IPv6/*.lst (подсети)",
+   "enabled": true
+  },
+  {
+   "id": "telegram-cidr",
+   "title": "Telegram: список сетей для операторов",
+   "homepage": "https://core.telegram.org/resources/cidr.txt",
+   "url": "https://core.telegram.org/resources/cidr.txt",
+   "license": "Официальная страница Telegram; адресные диапазоны — факт, условий использования на странице нет",
+   "refresh": "когда Telegram меняет диапазоны; опрашиваем каждые 6 часов",
+   "uses": "подсети IPv4 и IPv6 Telegram (дополняют allow-domains)",
+   "optional": true,
+   "enabled": true
+  },
+  {
+   "id": "runetfreedom",
+   "title": "runetfreedom/russia-v2ray-rules-dat",
+   "homepage": "https://github.com/runetfreedom/russia-v2ray-rules-dat",
+   "url": "https://raw.githubusercontent.com/runetfreedom/russia-v2ray-rules-dat/release/{path}",
+   "license": "Не проверена (сборка без сети): проверить до включения",
+   "refresh": "upstream обновляется каждые 6 часов",
+   "uses": "не подключён: адрес файла и размер списка нужно проверить `build_lists.py --probe-sources`, решение о слиянии — за владельцем",
+   "probe": [
+    {
+     "path": "ru-blocked.txt",
+     "as": "names"
+    }
+   ],
+   "optional": true,
+   "enabled": false
+  }
+ ],
+ "own": {
+  "own-known-name": {
+   "title": "Общеизвестное имя сайта сервиса (официальный домен), добавлено нами в каталог UROBOROS 01.12.2026; адрес не измерялся"
+  },
+  "own-discord-voice": {
+   "title": "Голос Discord: замер на тестовом роутере проекта 06.12.2026 (голосовой UDP-сервер в диапазоне Cloudflare), два других диапазона — собственные подсети Discord из allow-domains; discord.media — имя голосовых серверов"
+  },
+  "own-telegram-dc": {
+   "title": "Диапазон боевых дата-центров Telegram DC2 и DC4 (таблица Telegram Desktop, mtproto_dc_options.cpp)"
+  },
+  "own-steam-report-20260920": {
+   "title": "Denuvo: сообщение в Steam от 20.09.2026 об ошибке ARC Raiders; не подтверждено, на тестовом роутере denuvo.com открывается напрямую"
+  }
+ }
+}

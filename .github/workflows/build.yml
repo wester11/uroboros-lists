@@ -1,0 +1,58 @@
+name: build-lists
+
+# Every 6 hours, on every push and by hand. The lists are rebuilt from the public sources and our own rows (data/);
+# a file that got worse (empty, less than half, a source did not download) keeps its previous build (see README.md).
+# Nothing is committed unless the content changed and the check for secrets passed.
+on:
+  schedule:
+    - cron: "23 */6 * * *"
+  push:
+    branches: [main, "test/**"]
+    paths-ignore: ["lists/**"]
+  workflow_dispatch:
+    inputs:
+      probe:
+        description: "Only download every source and report what came (nothing is built or committed)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-lists-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+
+      - name: Probe the sources
+        if: ${{ inputs.probe }}
+        run: python3 generator/build_lists.py --probe-sources
+
+      - name: Build the lists
+        if: ${{ !inputs.probe }}
+        run: python3 generator/build_lists.py --annotations
+
+      - name: Check the lists and the files for secrets
+        if: ${{ !inputs.probe }}
+        run: python3 generator/scan_publish.py
+
+      - name: Commit the result (only when something changed)
+        if: ${{ !inputs.probe }}
+        run: |
+          if [ -z "$(git status --porcelain -- lists)" ]; then
+            echo "Nothing changed: no commit"
+            exit 0
+          fi
+          built=$(python3 -c "import json; print(json.load(open('lists/manifest.json'))['built_at'])")
+          git config user.name "uroboros-lists-bot"
+          git config user.email "uroboros-lists-bot@users.noreply.github.com"
+          git add lists
+          git commit -m "Lists build ${built}"
+          git pull --rebase origin "${GITHUB_REF_NAME}"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
