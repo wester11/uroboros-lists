@@ -1,7 +1,7 @@
 {
  "format": 1,
- "version": "2026-12-06T21:42:43Z",
- "built_at": "2026-12-06T21:42:43Z",
+ "version": "2026-12-08T02:23:46Z",
+ "built_at": "2026-12-08T02:23:46Z",
  "generator": "build_lists.py/1",
  "files": {
   "canva.domains": {
@@ -70,9 +70,9 @@
    "bytes": 17
   },
   "community_digitalocean.subnets4": {
-   "sha256": "636160766c8e0b8217c89eb73da2875b37102ca6508752d62b5790201415d5e8",
-   "lines": 175,
-   "bytes": 2754
+   "sha256": "d4a684ed6eed998d6ced0d27f61d137f7f055c90787befb6d5ddda3064656673",
+   "lines": 176,
+   "bytes": 2769
   },
   "community_digitalocean.subnets6": {
    "sha256": "41ca700d41eefd4d3be8365330e07fd5c7be261e2dd35e35b2724b3f0fe8efce",
@@ -140,9 +140,9 @@
    "bytes": 13
   },
   "community_ovh.subnets4": {
-   "sha256": "dfe0ed5616d72b731abf19dd9daed4c379cf9ae94a065233d9790d4f721cc0b0",
-   "lines": 657,
-   "bytes": 10198
+   "sha256": "73f051015e8a431e862e35210d5ee5b8211c3739a31a62297afc536b8642b2a7",
+   "lines": 662,
+   "bytes": 10276
   },
   "community_ovh.subnets6": {
    "sha256": "9d5b33f6bdce9f79ae56cc21c3f496d75d4274a8897e4030a2723fb828fe2032",
@@ -165,9 +165,9 @@
    "bytes": 522
   },
   "community_ukraine_inside.domains": {
-   "sha256": "44545f007635664e20718f69e805d8f9521296f8f5237b2161aefd2d9ed52241",
-   "lines": 1339,
-   "bytes": 17156
+   "sha256": "e85c08586796426e19ac42cbdf77391423bafc02fbac5c70b2d5bbcc46829bf9",
+   "lines": 1344,
+   "bytes": 17226
   },
   "copilot.domains": {
    "sha256": "002784d48458d32ca2e0ca47209890130e4e9dedba94e4064f6be286483f1d6f",
@@ -245,9 +245,9 @@
    "bytes": 1311
   },
   "facebook.subnets6": {
-   "sha256": "a1919a23ddfc9f7d5d0f254ae5adf429ddc3983eaa437b162f5f4f6745cff7e1",
-   "lines": 43,
-   "bytes": 835
+   "sha256": "7bfe283410183573db645bc610673e1f59a0d4711e93b2fb8fb90841ce38ef5a",
+   "lines": 44,
+   "bytes": 852
   },
   "figma.domains": {
    "sha256": "8d7caddac6403a19b7a3dc403f6255db4ba90e459ee2ca9a29502ead7fb16f3e",
@@ -285,9 +285,9 @@
    "bytes": 1311
   },
   "instagram.subnets6": {
-   "sha256": "a1919a23ddfc9f7d5d0f254ae5adf429ddc3983eaa437b162f5f4f6745cff7e1",
-   "lines": 43,
-   "bytes": 835
+   "sha256": "7bfe283410183573db645bc610673e1f59a0d4711e93b2fb8fb90841ce38ef5a",
+   "lines": 44,
+   "bytes": 852
   },
   "jetbrains.domains": {
    "sha256": "be0dc4226a5dcee7bc6d449ed5921ea22a0c3d064cb082eefabecb4fd6b351fe",
@@ -410,9 +410,9 @@
    "bytes": 1311
   },
   "threads.subnets6": {
-   "sha256": "a1919a23ddfc9f7d5d0f254ae5adf429ddc3983eaa437b162f5f4f6745cff7e1",
-   "lines": 43,
-   "bytes": 835
+   "sha256": "7bfe283410183573db645bc610673e1f59a0d4711e93b2fb8fb90841ce38ef5a",
+   "lines": 44,
+   "bytes": 852
   },
   "tiktok.domains": {
    "sha256": "f693b72f173b281c4887a21849913a50bc2404cf14ffe7afefcca8a1fea545f8",
@@ -455,9 +455,9 @@
    "bytes": 1311
   },
   "whatsapp.subnets6": {
-   "sha256": "a1919a23ddfc9f7d5d0f254ae5adf429ddc3983eaa437b162f5f4f6745cff7e1",
-   "lines": 43,
-   "bytes": 835
+   "sha256": "7bfe283410183573db645bc610673e1f59a0d4711e93b2fb8fb90841ce38ef5a",
+   "lines": 44,
+   "bytes": 852
   },
   "x.domains": {
    "sha256": "62c10b1562a3fad5273f060682615a56e7d7c1d22e626b23edce643a74944d1d",
