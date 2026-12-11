@@ -39,6 +39,8 @@ ROOT = Path(__file__).resolve().parents[1]
 USER_AGENT = "uroboros-lists-builder/1 (+https://github.com/wester11/uroboros-lists)"
 MAX_SOURCE_BYTES = 32 * 1024 * 1024
 MAX_REFUSED_SHARE = 4            # more than 1/4 of the lines refused: the file is not the list we expect
+# what a router accepts (lib/lists.uc FILE_MAX, TOTAL_MAX): never publish what it would refuse
+MAX_FILE_BYTES = MAX_TOTAL_BYTES = 2 * 1024 * 1024
 FETCH_TRIES = (0, 2, 6)          # seconds to wait before each try
 EXIT_OK, EXIT_CONFIG, EXIT_OUTAGE, EXIT_MISSING = 0, 2, 3, 4
 
@@ -65,6 +67,14 @@ def is_domain(name):
         return False
     labels = name.split(".")
     return all(len(p) <= 63 and not p.startswith("-") and not p.endswith("-") for p in labels) and not labels[-1].isdigit()
+
+
+# names that mean something only inside a house or are set aside; a router refuses them (lib/core/util.uc RESERVED_SUFFIXES)
+RESERVED_SUFFIXES = ("arpa", "lan", "local", "home", "internal", "localdomain", "test", "invalid", "onion")
+
+
+def is_reserved(name):
+    return any(name == s or name.endswith("." + s) for s in RESERVED_SUFFIXES)
 
 
 def covers(entry, host):
@@ -367,7 +377,7 @@ def compute_list(ident, config, results):
     names += [v for v, _ in add.get("domain", [])]
     v4 += [v for v, _ in add.get("subnet4", [])]
     v6 += [v for v, _ in add.get("subnet6", [])]
-    domains = minimal(n for n in names if is_domain(n))
+    domains = minimal(n for n in names if is_domain(n) and not is_reserved(n))
     sub4 = carve(nets(v4, 4), [v for v, _ in add.get("carve4", [])])
     sub6 = nets(v6, 6)
     for kind, lines in (("domains", domains), ("subnets4", sub4), ("subnets6", sub6)):
@@ -425,11 +435,13 @@ def decide(computed, previous):
                 reason, detail = "empty", "the new file has no lines"
         elif old is not None and len(b.lines) * 2 < count_lines(old):
             reason, detail = "shrunk", f"{count_lines(old)} -> {len(b.lines)} lines"
+        elif len(new) > MAX_FILE_BYTES:
+            reason, detail = "too-big", f"{len(new)} bytes"
         if reason:
             if old is not None:
                 final[name] = old
                 kept.append({"file": name, "reason": reason, "detail": detail})
-            elif reason in ("source-failed", "invariant"):
+            elif reason in ("source-failed", "invariant", "too-big"):
                 missing.append({"file": name, "reason": reason, "detail": detail})
             continue
         if b.lines:
@@ -516,7 +528,9 @@ def build(root, out, fetch, now, log=print, annotations=False):
     changed = sorted(n for n, d in final.items() if previous.get(n) != d)
     required = [r for (source, _), r in results.items() if not config.sources[source].get("optional")]
     outage = bool(required) and all(r[0] == "fail" for r in required)       # no source that matters could be read at all
-    if not missing and not outage:
+    total = sum(len(d) for d in final.values())
+    heavy = total > MAX_TOTAL_BYTES
+    if not missing and not outage and not heavy:
         write_all(out, final, manifest_bytes, previous)
     note = lambda level, text: log(f"::{level} title=lists::{text}" if annotations else f"{level.upper()} {text}")
     for k in kept:
@@ -534,7 +548,9 @@ def build(root, out, fetch, now, log=print, annotations=False):
         with open(summary, "a", encoding="utf-8") as fh:
             fh.write(f"### Lists build {built_at}\n\nfiles {len(final)}, changed {len(changed)}, kept {len(kept)}, missing {len(missing)}, "
                      f"failed inputs {failed_inputs}\n\n" + "".join(f"- kept `{k['file']}`: {k['reason']} ({k['detail']})\n" for k in kept))
-    if missing:
+    if heavy:
+        note("error", f"all lists together are {total} bytes, over {MAX_TOTAL_BYTES}: nothing is published, the previous lists stay")
+    if missing or heavy:
         return EXIT_MISSING
     if outage:
         note("error", "no source could be read: nothing is published, the previous lists stay")

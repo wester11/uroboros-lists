@@ -5,9 +5,10 @@ Python 3 standard library only; independent of the builder on purpose (a bug the
 
     python3 generator/scan_publish.py [--root .] [--lists lists] [--deny-env NAME]
 
-* ``lists/*.domains``: every line is a plain domain name; ``lists/*.subnets4|6``: every line is a network of the right family,
+* ``lists/*.domains``: every line is a plain domain name, none under a reserved suffix (``.lan``, ``.local``, ``.arpa``...); ``lists/*.subnets4|6``: every line is a network of the right family,
   written without host bits, public (no private, loopback, link-local, CGNAT or reserved range) and not wider than /8 (IPv4) or /16 (IPv6);
-  nothing else but ``manifest.json`` is in ``lists/``;
+  nothing else but ``manifest.json`` and its signature ``manifest.json.sig`` (the two lines usign writes) is in ``lists/``; no list and
+  not all of them together are over 2 MB (a router refuses more);
 * ``lists/manifest.json``: the format version, and sha256 / lines / bytes of every file are what the files really are;
 * every text file of the repository: no private key block, no proxy link (vless://, vmess://, trojan://, ss://, hysteria2://, tuic://, wireguard://),
   no ``user:password@`` address, no UUID, MAC address, ``password=``/``token=``-like assignment, known access-token shape, and no bare IP
@@ -31,14 +32,18 @@ import re
 import sys
 
 LIST_FILE = re.compile(r"[a-z][a-z0-9_]{0,47}\.(domains|subnets4|subnets6)\Z")
-TEXT_SUFFIX = {".md", ".json", ".tsv", ".py", ".yml", ".yaml", ".txt", ".gitattributes", ""}
+TEXT_SUFFIX = {".md", ".json", ".tsv", ".py", ".yml", ".yaml", ".txt", ".gitattributes", "", ".key", ".sec", ".pub", ".sig"}
+# manifest.json.sig as usign writes it: the comment line and 74 bytes in base64
+SIGNATURE = re.compile(rb"untrusted comment: [^\r\n]{0,200}\n[A-Za-z0-9+/]{99}=\n")
 SKIP_DIRS = {".git", "__pycache__", "node_modules"}
 MAX_TEXT = 8 * 1024 * 1024
+MAX_LIST_BYTES = 2 * 1024 * 1024    # one list, and all of them together: more a router refuses
 MIN_PREFIX = {4: 8, 6: 16}
 DOC_NETS = [ipaddress.ip_network(n) for n in ("192.0.2.0/24", "198.51.100.0/24", "203.0.113.0/24")]
 
 PATTERNS = (
     ("key-block", re.compile("-" * 5 + "BEGIN")),            # not written out: this file is scanned too
+    ("signing-secret-key", re.compile(r"RWRCSw[A-Za-z0-9+/]{100,}")),                         # the secret half of a usign key
     ("proxy-link", re.compile(r"(?i)\b(?:vless|vmess|trojan|ssr?|hysteria2?|hy2|tuic|wireguard|socks5h?)://\S{6,}")),
     ("credentials-in-url", re.compile(r"(?i)\b[a-z][a-z0-9+.-]*://[^/\s:@]+:[^/\s@]+@")),
     ("uuid", re.compile(r"\b[0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{12}\b")),
@@ -57,6 +62,9 @@ def is_domain(name):
         return False
     labels = name.split(".")
     return all(len(p) <= 63 and not p.startswith("-") and not p.endswith("-") for p in labels) and not labels[-1].isdigit()
+
+
+RESERVED_SUFFIXES = ("arpa", "lan", "local", "home", "internal", "localdomain", "test", "invalid", "onion")
 
 
 def covers(entry, host):
@@ -105,6 +113,8 @@ def check_list_file(path, deny):
         if suffix == "domains":
             if not is_domain(line):
                 found.append((name, no, "not-a-domain-name"))
+            elif line.split(".")[-1] in RESERVED_SUFFIXES:
+                found.append((name, no, "reserved-name"))
             elif deny.hit_domain(line):
                 found.append((name, no, "denylist"))
             continue
@@ -137,11 +147,19 @@ def check_lists(folder, deny):
     for f in sorted(folder.iterdir()):
         if f.name == "manifest.json":
             continue
+        if f.name == "manifest.json.sig" and f.is_file():
+            if not SIGNATURE.fullmatch(f.read_bytes()):
+                found.append((f.name, 0, "bad-signature-file"))
+            continue
         if not f.is_file() or not LIST_FILE.match(f.name):
             found.append((f.name, 0, "unexpected-file"))
             continue
         actual[f.name] = f.read_bytes()
+        if len(actual[f.name]) > MAX_LIST_BYTES:
+            found.append((f.name, 0, "list-too-big"))
         found += check_list_file(f, deny)
+    if sum(len(data) for data in actual.values()) > MAX_LIST_BYTES:
+        found.append(("lists", 0, "lists-too-big"))
     try:
         manifest = json.loads((folder / "manifest.json").read_bytes())
     except (OSError, ValueError):

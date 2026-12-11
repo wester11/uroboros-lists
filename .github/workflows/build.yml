@@ -3,6 +3,8 @@ name: build-lists
 # Every 6 hours, on every push and by hand. The lists are rebuilt from the public sources and our own rows (data/);
 # a file that got worse (empty, less than half, a source did not download) keeps its previous build (see README.md).
 # Nothing is committed unless the content changed and the check for secrets passed.
+# The manifest is signed (usign, the open key is keys/lists.pub and ships in the router package): a router takes no list without it.
+# The secret key is the repository secret LISTS_SIGNING_KEY (the whole file of `usign -G`); only the signing step sees it.
 on:
   schedule:
     - cron: "23 */6 * * *"
@@ -30,6 +32,15 @@ jobs:
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
 
+      - name: Build usign, OpenWrt's signature tool (a pinned commit)
+        if: ${{ !inputs.probe }}
+        run: |
+          git init -q "$RUNNER_TEMP/usign"
+          git -C "$RUNNER_TEMP/usign" fetch -q --depth 1 https://github.com/openwrt/usign c4c72b1b07945ee192361dc751291a7c98d6adcd
+          git -C "$RUNNER_TEMP/usign" checkout -q FETCH_HEAD
+          cmake -S "$RUNNER_TEMP/usign" -B "$RUNNER_TEMP/usign/build" > /dev/null
+          cmake --build "$RUNNER_TEMP/usign/build" > /dev/null
+
       - name: Probe the sources
         if: ${{ inputs.probe }}
         run: python3 generator/build_lists.py --probe-sources
@@ -41,6 +52,22 @@ jobs:
       - name: Check the lists and the files for secrets
         if: ${{ !inputs.probe }}
         run: python3 generator/scan_publish.py
+
+      - name: Sign the manifest
+        if: ${{ !inputs.probe }}
+        env:
+          LISTS_SIGNING_KEY: ${{ secrets.LISTS_SIGNING_KEY }}
+        run: |
+          if [ -z "$LISTS_SIGNING_KEY" ]; then
+            echo "::error::the secret LISTS_SIGNING_KEY is not set: nothing is published without a signature"
+            exit 1
+          fi
+          usign="$RUNNER_TEMP/usign/build/usign"
+          key="$RUNNER_TEMP/lists.key"
+          trap 'rm -f "$key"' EXIT
+          (umask 077; printf '%s\n' "$LISTS_SIGNING_KEY" > "$key")
+          "$usign" -S -m lists/manifest.json -s "$key" -x lists/manifest.json.sig
+          "$usign" -V -m lists/manifest.json -p keys/lists.pub -x lists/manifest.json.sig
 
       - name: Commit the result (only when something changed)
         if: ${{ !inputs.probe }}
