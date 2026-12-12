@@ -4,7 +4,7 @@ name: build-lists
 # a file that got worse (empty, less than half, a source did not download) keeps its previous build (see README.md).
 # Nothing is committed unless the content changed and the check for secrets passed.
 # The manifest is signed (usign, the open key is keys/lists.pub and ships in the router package): a router takes no list without it.
-# The secret key is the repository secret LISTS_SIGNING_KEY (the whole file of `usign -G`); only the signing step sees it.
+# The signing step on main reads LISTS_SIGNING_KEY (the whole file of `usign -G`).
 on:
   schedule:
     - cron: "23 */6 * * *"
@@ -19,7 +19,7 @@ on:
         default: false
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: build-lists-${{ github.ref }}
@@ -31,15 +31,8 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
-
-      - name: Build usign, OpenWrt's signature tool (a pinned commit)
-        if: ${{ !inputs.probe }}
-        run: |
-          git init -q "$RUNNER_TEMP/usign"
-          git -C "$RUNNER_TEMP/usign" fetch -q --depth 1 https://github.com/openwrt/usign c4c72b1b07945ee192361dc751291a7c98d6adcd
-          git -C "$RUNNER_TEMP/usign" checkout -q FETCH_HEAD
-          cmake -S "$RUNNER_TEMP/usign" -B "$RUNNER_TEMP/usign/build" > /dev/null
-          cmake --build "$RUNNER_TEMP/usign/build" > /dev/null
+        with:
+          persist-credentials: false
 
       - name: Probe the sources
         if: ${{ inputs.probe }}
@@ -53,8 +46,48 @@ jobs:
         if: ${{ !inputs.probe }}
         run: python3 generator/scan_publish.py
 
+      - name: Upload the checked lists for publication
+        if: ${{ github.ref == 'refs/heads/main' && !inputs.probe }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: checked-lists
+          path: lists/
+          if-no-files-found: error
+          retention-days: 1
+
+  publish:
+    needs: build
+    if: ${{ github.ref == 'refs/heads/main' && !inputs.probe }}
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+
+      - name: Download the checked lists from this run
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: checked-lists
+          path: ${{ runner.temp }}/checked-lists
+
+      - name: Replace the previous lists
+        run: |
+          test -f "$RUNNER_TEMP/checked-lists/manifest.json"
+          rm -rf -- lists
+          mv "$RUNNER_TEMP/checked-lists" lists
+
+      - name: Build usign, OpenWrt's signature tool (a pinned commit)
+        run: |
+          git init -q "$RUNNER_TEMP/usign"
+          git -C "$RUNNER_TEMP/usign" fetch -q --depth 1 https://github.com/openwrt/usign c4c72b1b07945ee192361dc751291a7c98d6adcd
+          git -C "$RUNNER_TEMP/usign" checkout -q FETCH_HEAD
+          cmake -S "$RUNNER_TEMP/usign" -B "$RUNNER_TEMP/usign/build" > /dev/null
+          cmake --build "$RUNNER_TEMP/usign/build" > /dev/null
+
       - name: Sign the manifest
-        if: ${{ !inputs.probe }}
         env:
           LISTS_SIGNING_KEY: ${{ secrets.LISTS_SIGNING_KEY }}
         run: |
@@ -66,11 +99,13 @@ jobs:
           key="$RUNNER_TEMP/lists.key"
           trap 'rm -f "$key"' EXIT
           (umask 077; printf '%s\n' "$LISTS_SIGNING_KEY" > "$key")
+          unset LISTS_SIGNING_KEY
           "$usign" -S -m lists/manifest.json -s "$key" -x lists/manifest.json.sig
           "$usign" -V -m lists/manifest.json -p keys/lists.pub -x lists/manifest.json.sig
 
       - name: Commit the result (only when something changed)
-        if: ${{ !inputs.probe }}
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
         run: |
           if [ -z "$(git status --porcelain -- lists)" ]; then
             echo "Nothing changed: no commit"
@@ -81,5 +116,9 @@ jobs:
           git config user.email "uroboros-lists-bot@users.noreply.github.com"
           git add lists
           git commit -m "Lists build ${built}"
-          git pull --rebase origin "${GITHUB_REF_NAME}"
-          git push origin "HEAD:${GITHUB_REF_NAME}"
+          # A fast-forward push keeps the checked output tied to the revision that produced it.
+          auth=$(printf 'x-access-token:%s' "$GITHUB_TOKEN" | base64 -w 0)
+          GIT_CONFIG_COUNT=1 \
+          GIT_CONFIG_KEY_0="http.${GITHUB_SERVER_URL}/.extraheader" \
+          GIT_CONFIG_VALUE_0="AUTHORIZATION: basic $auth" \
+            git push origin HEAD:refs/heads/main
