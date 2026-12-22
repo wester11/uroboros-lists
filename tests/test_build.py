@@ -116,6 +116,8 @@ class BrokenSource(Repo):
         for key in list(self.web):
             self.web[key] = DOWN
         self.web["pack", "archive.tar.gz"] = DOWN
+        self.assertEqual(self.build(T0 + HOUR, status=False), B.EXIT_OUTAGE)             # no copies either: not one byte changes
+        self.assertEqual(self.everything(), self.before)
         for hours in (1, 7, 60):
             self.assertEqual(self.build(T0 + hours * HOUR), B.EXIT_OUTAGE)
         self.assertEqual(self.everything(), self.before)
