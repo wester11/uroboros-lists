@@ -1,25 +1,30 @@
 name: build-lists
 
-# Every 6 hours, on every push and by hand. The lists are rebuilt from the public sources and our own rows (data/);
-# a file that got worse (empty, less than half, a source did not download) keeps its previous build (see README.md).
-# Nothing is committed unless the content changed and the check for secrets passed.
-# The manifest is signed (usign, the open key is keys/lists.pub and ships in the router package): a router takes no list without it.
-# The signing step on main reads LISTS_SIGNING_KEY (the whole file of `usign -G`).
+# Every 6 hours, on every push and by hand. Four jobs, each with the rights it needs and no more (tests/test_workflow.py holds these rules):
+#   build    reads only: tests, the build from the sources, the check for secrets. It runs what strangers wrote (data), so it has no key and no rights.
+#   sign     the only job with the secret LISTS_SIGNING_KEY (the whole file of `usign -G`), in one step; it runs only when the manifest is not
+#            signed yet. The open key is keys/lists.pub and ships in the router package: a router takes no list without the signature.
+#   publish  writes: one commit when something changed, and the release that is the third address of the routers.
+#   watch    writes issues only: one issue while a source has been broken for more than two days.
+# There is no trigger for pull requests, so the code of a stranger never runs here and never sees the key.
 on:
   schedule:
     - cron: "23 */6 * * *"
   push:
     branches: [main, "test/**"]
-    paths-ignore: ["lists/**"]
+    paths-ignore: ["lists/**", "status/**"]
   workflow_dispatch:
     inputs:
       probe:
         description: "Only download every source and report what came (nothing is built or committed)"
         type: boolean
         default: false
+      accept:
+        description: "Believe a source that suddenly shrank or grew: its id from data/sources.json (several: with spaces)"
+        type: string
+        default: ""
 
-permissions:
-  contents: read
+permissions: {}
 
 concurrency:
   group: build-lists-${{ github.ref }}
@@ -29,10 +34,17 @@ jobs:
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    permissions:
+      contents: read
+    outputs:
+      sign: ${{ steps.signature.outputs.sign }}
     steps:
-      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+
+      - name: Test the builder
+        run: python3 -m unittest discover -s tests
 
       - name: Probe the sources
         if: ${{ inputs.probe }}
@@ -40,44 +52,56 @@ jobs:
 
       - name: Build the lists
         if: ${{ !inputs.probe }}
-        run: python3 generator/build_lists.py --annotations
+        env:
+          ACCEPT: ${{ inputs.accept }}
+        run: |
+          set -f
+          accept=()
+          for one in $ACCEPT; do accept+=(--accept "$one"); done
+          code=0
+          python3 generator/build_lists.py --annotations --mirrors "${accept[@]}" || code=$?
+          # 3: no source answers. The previous lists stay, the run is green with a warning, an issue is opened after two days.
+          if [ "$code" != 0 ] && [ "$code" != 3 ]; then exit "$code"; fi
 
       - name: Check the lists and the files for secrets
         if: ${{ !inputs.probe }}
         run: python3 generator/scan_publish.py
 
-      - name: Upload the checked lists for publication
+      - name: Does the manifest need a new signature?
+        id: signature
+        if: ${{ !inputs.probe }}
+        run: |
+          if python3 generator/check_signature.py; then sign=false; else sign=true; fi
+          echo "sign=$sign" >> "$GITHUB_OUTPUT"
+
+      - name: Hand the checked files over to the publication
         if: ${{ github.ref == 'refs/heads/main' && !inputs.probe }}
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: checked-lists
-          path: lists/
+          path: |
+            lists/
+            status/
           if-no-files-found: error
           retention-days: 1
 
-  publish:
+  sign:
     needs: build
-    if: ${{ github.ref == 'refs/heads/main' && !inputs.probe }}
-    permissions:
-      contents: write
+    if: ${{ github.ref == 'refs/heads/main' && !inputs.probe && needs.build.outputs.sign == 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    permissions:
+      contents: read
     steps:
-      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
-      - name: Download the checked lists from this run
-        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+      - name: Take the checked files of this run
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: checked-lists
-          path: ${{ runner.temp }}/checked-lists
-
-      - name: Replace the previous lists
-        run: |
-          test -f "$RUNNER_TEMP/checked-lists/manifest.json"
-          rm -rf -- lists
-          mv "$RUNNER_TEMP/checked-lists" lists
+          path: ${{ runner.temp }}/checked
 
       - name: Build usign, OpenWrt's signature tool (a pinned commit)
         run: |
@@ -96,29 +120,114 @@ jobs:
             exit 1
           fi
           usign="$RUNNER_TEMP/usign/build/usign"
+          manifest="$RUNNER_TEMP/checked/lists/manifest.json"
           key="$RUNNER_TEMP/lists.key"
           trap 'rm -f "$key"' EXIT
           (umask 077; printf '%s\n' "$LISTS_SIGNING_KEY" > "$key")
           unset LISTS_SIGNING_KEY
-          "$usign" -S -m lists/manifest.json -s "$key" -x lists/manifest.json.sig
-          "$usign" -V -m lists/manifest.json -p keys/lists.pub -x lists/manifest.json.sig
+          "$usign" -S -m "$manifest" -s "$key" -x "$RUNNER_TEMP/manifest.json.sig"
+          "$usign" -V -m "$manifest" -p keys/lists.pub -x "$RUNNER_TEMP/manifest.json.sig"
+
+      - name: Hand the signature over
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: signature
+          path: ${{ runner.temp }}/manifest.json.sig
+          if-no-files-found: error
+          retention-days: 1
+
+  publish:
+    needs: [build, sign]
+    if: >-
+      ${{ !cancelled() && github.ref == 'refs/heads/main' && !inputs.probe && needs.build.result == 'success'
+      && (needs.sign.result == 'success' || needs.sign.result == 'skipped') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Take the checked files of this run
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: checked-lists
+          path: ${{ runner.temp }}/checked
+
+      - name: Take the signature
+        if: ${{ needs.sign.result == 'success' }}
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: signature
+          path: ${{ runner.temp }}/signature
+
+      - name: Replace the previous files; without a right signature nothing goes on
+        run: |
+          test -f "$RUNNER_TEMP/checked/lists/manifest.json"
+          test -f "$RUNNER_TEMP/checked/status/last_check.json"
+          rm -rf -- lists status
+          mv "$RUNNER_TEMP/checked/lists" "$RUNNER_TEMP/checked/status" .
+          if [ -f "$RUNNER_TEMP/signature/manifest.json.sig" ]; then mv "$RUNNER_TEMP/signature/manifest.json.sig" lists/; fi
+          python3 generator/check_signature.py
 
       - name: Commit the result (only when something changed)
+        id: commit
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: |
-          if [ -z "$(git status --porcelain -- lists)" ]; then
+          git add -- lists status
+          if git diff --cached --quiet; then
             echo "Nothing changed: no commit"
             exit 0
           fi
-          built=$(python3 -c "import json; print(json.load(open('lists/manifest.json'))['built_at'])")
+          if git diff --cached --quiet -- lists; then
+            message="Sources checked, the lists are the same"
+          else
+            message="Lists build $(python3 -c "import json; print(json.load(open('lists/manifest.json'))['built_at'])")"
+            echo "lists=true" >> "$GITHUB_OUTPUT"
+          fi
           git config user.name "uroboros-lists-bot"
           git config user.email "uroboros-lists-bot@users.noreply.github.com"
-          git add lists
-          git commit -m "Lists build ${built}"
+          git commit -q -m "$message"
           # A fast-forward push keeps the checked output tied to the revision that produced it.
           auth=$(printf 'x-access-token:%s' "$GITHUB_TOKEN" | base64 -w 0)
+          echo "::add-mask::$auth"
           GIT_CONFIG_COUNT=1 \
           GIT_CONFIG_KEY_0="http.${GITHUB_SERVER_URL}/.extraheader" \
           GIT_CONFIG_VALUE_0="AUTHORIZATION: basic $auth" \
             git push origin HEAD:refs/heads/main
+
+      - name: Tell jsDelivr that the files changed (it keeps a branch for 12 hours otherwise)
+        if: ${{ steps.commit.outputs.lists == 'true' }}
+        continue-on-error: true
+        run: |
+          git diff --name-only HEAD~1 HEAD -- lists | while read -r file; do
+            curl -fsS -m 20 --retry 1 -A list-fetch/1.0 -o /dev/null "https://purge.jsdelivr.net/gh/${GITHUB_REPOSITORY}@main/${file}" || echo "not purged: $file"
+          done
+
+      - name: Put the same files into the release, the third address of the routers
+        continue-on-error: true # a release that stays behind becomes a trouble of status/last_check.json and then an issue
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 generator/publish_release.py
+
+  watch:
+    needs: [build, sign, publish]
+    if: ${{ !cancelled() && github.ref == 'refs/heads/main' && !inputs.probe }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main # with the commit of this run
+          persist-credentials: false
+
+      - name: Open, update or close the issue about a broken source
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 generator/report_issue.py

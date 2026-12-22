@@ -3,13 +3,15 @@
 
 Python 3 standard library only; independent of the builder on purpose (a bug there must not weaken this check).
 
-    python3 generator/scan_publish.py [--root .] [--lists lists] [--deny-env NAME]
+    python3 generator/scan_publish.py [--root .] [--lists lists] [--status status] [--deny-env NAME]
 
 * ``lists/*.domains``: every line is a plain domain name, none under a reserved suffix (``.lan``, ``.local``, ``.arpa``...); ``lists/*.subnets4|6``: every line is a network of the right family,
   written without host bits, public (no private, loopback, link-local, CGNAT or reserved range) and not wider than /8 (IPv4) or /16 (IPv6);
   nothing else but ``manifest.json`` and its signature ``manifest.json.sig`` (the two lines usign writes) is in ``lists/``; no list and
   not all of them together are over 2 MB (a router refuses more);
 * ``lists/manifest.json``: the format version, and sha256 / lines / bytes of every file are what the files really are;
+* ``status/sources/<source>/<file>.txt`` (the last good copies of the sources): the line with the time, then names or networks and nothing else;
+  beside them only ``status/last_check.json``, with the fields it has and no others;
 * every text file of the repository: no private key block, no proxy link (vless://, vmess://, trojan://, ss://, hysteria2://, tuic://, wireguard://),
   no ``user:password@`` address, no UUID, MAC address, ``password=``/``token=``-like assignment, known access-token shape, and no bare IP
   address (a network written with its prefix is fine);
@@ -35,7 +37,10 @@ LIST_FILE = re.compile(r"[a-z][a-z0-9_]{0,47}\.(domains|subnets4|subnets6)\Z")
 TEXT_SUFFIX = {".md", ".json", ".tsv", ".py", ".yml", ".yaml", ".txt", ".gitattributes", "", ".key", ".sec", ".pub", ".sig"}
 # manifest.json.sig as usign writes it: the comment line and 74 bytes in base64
 SIGNATURE = re.compile(rb"untrusted comment: [^\r\n]{0,200}\n[A-Za-z0-9+/]{99}=\n")
-SKIP_DIRS = {".git", "__pycache__", "node_modules"}
+SKIP_DIRS = {".git", "__pycache__", "node_modules", "_tmp"}
+TAKEN = re.compile(r"# taken \d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ\Z")
+COPY_FILE = re.compile(r"[a-z0-9][a-z0-9._-]{0,63}/[A-Za-z0-9._-]{1,200}\.txt\Z")
+CHECK_FIELDS = {"format", "checked_at", "lists_version", "files", "sources", "problems"}
 MAX_TEXT = 8 * 1024 * 1024
 MAX_LIST_BYTES = 2 * 1024 * 1024    # one list, and all of them together: more a router refuses
 MIN_PREFIX = {4: 8, 6: 16}
@@ -180,6 +185,50 @@ def check_lists(folder, deny):
     return found
 
 
+def check_copy(path, rel, deny):
+    """A last good copy of a source: strangers wrote it, so every line must be a name or a network and nothing else."""
+    try:
+        lines = path.read_bytes().decode("utf-8").split("\n")
+    except UnicodeDecodeError:
+        return [(rel, 0, "not-utf8")]
+    found = [] if TAKEN.match(lines[0]) and lines[-1] == "" and len(lines) > 2 else [(rel, 0, "bad-copy-of-a-source")]
+    for no, line in enumerate(lines[1:-1], 2):
+        if is_domain(line) and not line.replace(".", "").isdigit():
+            if deny.hit_domain(line):
+                found.append((rel, no, "denylist"))
+            continue
+        try:
+            net = ipaddress.ip_network(line, strict=True)
+        except ValueError:
+            found.append((rel, no, "not-a-name-or-network"))
+            continue
+        if "/" not in line:
+            found.append((rel, no, "bare-ip-address"))
+        elif deny.hit_net(net):
+            found.append((rel, no, "denylist"))
+    return found
+
+
+def check_status(folder, deny):
+    found = []
+    for path in sorted(folder.rglob("*")) if folder.is_dir() else ():
+        rel = path.relative_to(folder).as_posix()
+        if path.is_dir():
+            continue
+        if rel == "last_check.json":
+            try:
+                fields = set(json.loads(path.read_bytes()))
+            except (ValueError, TypeError):
+                fields = None
+            if fields != CHECK_FIELDS:
+                found.append(("status/" + rel, 0, "bad-check-file"))
+        elif rel.startswith("sources/") and COPY_FILE.match(rel.removeprefix("sources/")):
+            found += check_copy(path, "status/" + rel, deny)
+        else:
+            found.append(("status/" + rel, 0, "unexpected-file"))
+    return found
+
+
 def iter_text_files(root):
     for dirpath, dirs, files in os.walk(root):
         dirs[:] = sorted(d for d in dirs if d not in SKIP_DIRS)
@@ -197,11 +246,11 @@ def is_documentation(addr):
     return any(ip in n for n in DOC_NETS if n.version == ip.version)
 
 
-def check_text(root, lists_dir, deny):
+def check_text(root, lists_dir, deny, status_dir=None):
     found = []
     for path in iter_text_files(root):
         rel = path.relative_to(root).as_posix()
-        in_lists = lists_dir in path.parents and path.name != "manifest.json"
+        in_lists = lists_dir in path.parents and path.name != "manifest.json" or status_dir in path.parents and path.name != "last_check.json"
         if in_lists or path.stat().st_size > MAX_TEXT:
             continue
         try:
@@ -222,15 +271,16 @@ def check_text(root, lists_dir, deny):
     return found
 
 
-def scan(root, lists_dir, deny_text=""):
-    deny = Denylist(deny_text)
-    return sorted(set(check_lists(lists_dir, deny) + check_text(root, lists_dir, deny)))
+def scan(root, lists_dir, deny_text="", status_dir=None):
+    deny, status_dir = Denylist(deny_text), status_dir or root / "status"
+    return sorted(set(check_lists(lists_dir, deny) + check_status(status_dir, deny) + check_text(root, lists_dir, deny, status_dir)))
 
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--root", default=str(Path(__file__).resolve().parents[1]))
     ap.add_argument("--lists", default=None, help="folder of the built lists (default <root>/lists)")
+    ap.add_argument("--status", default=None, help="folder of the last good copies (default <root>/status)")
     ap.add_argument("--deny-env", default=None, help="environment variable that holds our node addresses and names")
     args = ap.parse_args(argv)
     root = Path(args.root).resolve()
@@ -238,7 +288,7 @@ def main(argv=None):
     deny_text = os.environ.get(args.deny_env, "") if args.deny_env else ""
     if args.deny_env and not deny_text.strip():
         print(f"note: {args.deny_env} is empty: only the general rules are applied")
-    findings = scan(root, lists_dir, deny_text)
+    findings = scan(root, lists_dir, deny_text, Path(args.status).resolve() if args.status else None)
     for where, no, rule in findings:
         print(f"{where}:{no}: {rule}" if no else f"{where}: {rule}")
     print("FOUND %d problem(s): nothing is committed" % len(findings) if findings else "OK: no secret shapes, no bare addresses, lists are strict")
