@@ -4,956 +4,650 @@
   {
    "id": "telegram",
    "kind": "service",
-   "family": null,
    "names": [
-    {
-     "source": "allow-domains",
-     "path": "Services/telegram.lst",
-     "as": "names"
-    }
+    {"source": "allow-domains", "path": "Services/telegram.lst", "as": "names"},
+    {"source": "v2fly", "path": "telegram", "as": "v2fly", "skip": ["toncenter.com"]}
    ],
    "subnets": [
-    {
-     "source": "allow-domains",
-     "path": "Subnets/IPv4/telegram.lst",
-     "as": "cidr4"
-    },
-    {
-     "source": "allow-domains",
-     "path": "Subnets/IPv6/telegram.lst",
-     "as": "cidr6"
-    },
-    {
-     "source": "telegram-cidr",
-     "path": "cidr.txt",
-     "as": "cidr"
-    }
+    {"source": "allow-domains", "path": "Subnets/IPv4/telegram.lst", "as": "cidr4"},
+    {"source": "allow-domains", "path": "Subnets/IPv6/telegram.lst", "as": "cidr6"},
+    {"source": "telegram-cidr", "path": "cidr.txt", "as": "cidr"}
    ],
-   "must_cover": [
-    "149.154.167.51/32",
-    "149.154.167.91/32"
-   ]
+   "must_cover": ["149.154.167.51/32", "149.154.167.91/32"]
   },
   {
    "id": "whatsapp",
    "kind": "service",
-   "family": "meta",
    "names": [
-    {
-     "source": "allow-domains",
-     "path": "Services/meta.lst",
-     "as": "names",
-     "only": [
-      "whatsapp.com",
-      "whatsapp.net",
-      "whatsapp.biz",
-      "wa.me"
-     ]
-    }
+    {"source": "allow-domains", "path": "Services/meta.lst", "as": "names", "only": ["whatsapp.com", "whatsapp.net", "whatsapp.biz", "wa.me"]},
+    {"source": "v2fly", "path": "whatsapp", "as": "v2fly", "skip": ["whatsapp-plus.*"]}
    ],
    "subnets": [
-    {
-     "source": "allow-domains",
-     "path": "Subnets/IPv4/meta.lst",
-     "as": "cidr4"
-    },
-    {
-     "source": "allow-domains",
-     "path": "Subnets/IPv6/meta.lst",
-     "as": "cidr6"
-    }
+    {"source": "allow-domains", "path": "Subnets/IPv4/meta.lst", "as": "cidr4"},
+    {"source": "allow-domains", "path": "Subnets/IPv6/meta.lst", "as": "cidr6"},
+    {"source": "ipverse", "path": "as/32934/ipv4-aggregated.txt", "as": "cidr4"},
+    {"source": "ipverse", "path": "as/32934/ipv6-aggregated.txt", "as": "cidr6"}
    ]
   },
   {
    "id": "signal",
    "kind": "service",
-   "family": null,
    "names": [
-    {
-     "source": "allow-domains",
-     "path": "Categories/block.lst",
-     "as": "names",
-     "only": [
-      "signal.org"
-     ]
-    }
+    {"source": "allow-domains", "path": "Categories/block.lst", "as": "names", "only": ["signal.org"]},
+    {"source": "v2fly", "path": "signal", "as": "v2fly"}
    ],
    "subnets": []
   },
   {
    "id": "viber",
    "kind": "service",
-   "family": null,
    "names": [
-    {
-     "source": "allow-domains",
-     "path": "Categories/block.lst",
-     "as": "names",
-     "only": [
-      "viber.com"
-     ]
-    }
+    {"source": "allow-domains", "path": "Categories/block.lst", "as": "names", "only": ["viber.com"]},
+    {"source": "v2fly", "path": "viber", "as": "v2fly", "skip": ["s-bid.rmp.rakuten.com", "viber.co", "vbcdn.com", "vbcdn.net"]}
    ],
    "subnets": []
   },
   {
    "id": "instagram",
    "kind": "service",
-   "family": "meta",
    "names": [
-    {
-     "source": "allow-domains",
-     "path": "Services/meta.lst",
-     "as": "names",
-     "only": [
-      "instagram.com",
-      "cdninstagram.com",
-      "ig.me",
-      "fbcdn.net",
-      "fbsbx.com"
-     ]
-    }
+    {"source": "allow-domains", "path": "Services/meta.lst", "as": "names", "only": ["instagram.com", "cdninstagram.com", "ig.me", "fbcdn.net", "fbsbx.com"]},
+    {"source": "v2fly", "path": "instagram", "as": "v2fly", "only": ["instagram.com", "cdninstagram.com", "ig.me", "igsonar.com", "instagram-brand.com", "instagram-engineering.com", "instagram-help.com", "instagram-press.com", "instagrampartners.com"]}
    ],
    "subnets": [
-    {
-     "source": "allow-domains",
-     "path": "Subnets/IPv4/meta.lst",
-     "as": "cidr4"
-    },
-    {
-     "source": "allow-domains",
-     "path": "Subnets/IPv6/meta.lst",
-     "as": "cidr6"
-    }
+    {"source": "allow-domains", "path": "Subnets/IPv4/meta.lst", "as": "cidr4"},
+    {"source": "allow-domains", "path": "Subnets/IPv6/meta.lst", "as": "cidr6"},
+    {"source": "ipverse", "path": "as/32934/ipv4-aggregated.txt", "as": "cidr4"},
+    {"source": "ipverse", "path": "as/32934/ipv6-aggregated.txt", "as": "cidr6"}
    ]
   },
   {
    "id": "facebook",
    "kind": "service",
-   "family": "meta",
    "names": [
-    {
-     "source": "allow-domains",
-     "path": "Services/meta.lst",
-     "as": "names",
-     "only": [
-      "facebook.com",
-      "facebook.net",
-      "fb.com",
-      "fbcdn.net",
-      "fbsbx.com",
-      "meta.com",
-      "internalfb.com",
-      "oculus.com",
-      "circlecrewpinkcrowd.com"
-     ]
-    }
+    {"source": "allow-domains", "path": "Services/meta.lst", "as": "names", "only": ["facebook.com", "facebook.net", "fb.com", "fbcdn.net", "fbsbx.com", "meta.com", "internalfb.com", "oculus.com", "circlecrewpinkcrowd.com"]},
+    {"source": "v2fly", "path": "facebook", "as": "v2fly", "only": ["facebook.com", "facebook.net", "facebook.org", "fb.com", "fb.me", "fb.gg", "fb.watch", "fb.careers", "fbwat.ch", "fburl.com", "fbcdn.net", "fbcdn.com", "fbsbx.com", "fbsbx.net", "facebookmail.com", "facebookbrand.com", "facebooklive.com", "facebook-hardware.com", "facebookblueprint.com", "facebookportal.com", "facebook.design", "freebasics.com", "internet.org", "tfbnw.net", "workplace.com", "thefacebook.com"]},
+    {"source": "v2fly", "path": "messenger", "as": "v2fly", "skip": ["nbabot.net"]},
+    {"source": "v2fly", "path": "meta-ai", "as": "v2fly", "skip": ["vibes.ai"]},
+    {"source": "v2fly", "path": "oculus", "as": "v2fly", "only": ["oculus.com", "oculuscdn.com", "ocul.us", "oculusbrand.com", "oculusconnect.com", "oculusvr.com"]},
+    {"source": "v2fly", "path": "meta", "as": "v2fly"}
    ],
    "subnets": [
-    {
-     "source": "allow-domains",
-     "path": "Subnets/IPv4/meta.lst",
-     "as": "cidr4"
-    },
-    {
-     "source": "allow-domains",
-     "path": "Subnets/IPv6/meta.lst",
-     "as": "cidr6"
-    }
+    {"source": "allow-domains", "path": "Subnets/IPv4/meta.lst", "as": "cidr4"},
+    {"source": "allow-domains", "path": "Subnets/IPv6/meta.lst", "as": "cidr6"},
+    {"source": "ipverse", "path": "as/32934/ipv4-aggregated.txt", "as": "cidr4"},
+    {"source": "ipverse", "path": "as/32934/ipv6-aggregated.txt", "as": "cidr6"}
    ]
   },
   {
    "id": "threads",
    "kind": "service",
-   "family": "meta",
    "names": [
-    {
-     "source": "allow-domains",
-     "path": "Services/meta.lst",
-     "as": "names",
-     "only": [
-      "threads.net",
-      "threads.com",
-      "fbcdn.net",
-      "cdninstagram.com"
-     ]
-    }
+    {"source": "allow-domains", "path": "Services/meta.lst", "as": "names", "only": ["threads.net", "threads.com", "fbcdn.net", "cdninstagram.com"]},
+    {"source": "v2fly", "path": "threads", "as": "v2fly"}
    ],
    "subnets": [
-    {
-     "source": "allow-domains",
-     "path": "Subnets/IPv4/meta.lst",
-     "as": "cidr4"
-    },
-    {
-     "source": "allow-domains",
-     "path": "Subnets/IPv6/meta.lst",
-     "as": "cidr6"
-    }
+    {"source": "allow-domains", "path": "Subnets/IPv4/meta.lst", "as": "cidr4"},
+    {"source": "allow-domains", "path": "Subnets/IPv6/meta.lst", "as": "cidr6"},
+    {"source": "ipverse", "path": "as/32934/ipv4-aggregated.txt", "as": "cidr4"},
+    {"source": "ipverse", "path": "as/32934/ipv6-aggregated.txt", "as": "cidr6"}
    ]
   },
   {
    "id": "x",
    "kind": "service",
-   "family": "x",
    "names": [
-    {
-     "source": "allow-domains",
-     "path": "Services/twitter.lst",
-     "as": "names"
-    }
+    {"source": "allow-domains", "path": "Services/twitter.lst", "as": "names"},
+    {"source": "v2fly", "path": "twitter", "as": "v2fly"}
    ],
    "subnets": [
-    {
-     "source": "allow-domains",
-     "path": "Subnets/IPv4/twitter.lst",
-     "as": "cidr4"
-    },
-    {
-     "source": "allow-domains",
-     "path": "Subnets/IPv6/twitter.lst",
-     "as": "cidr6"
-    }
+    {"source": "allow-domains", "path": "Subnets/IPv4/twitter.lst", "as": "cidr4"},
+    {"source": "allow-domains", "path": "Subnets/IPv6/twitter.lst", "as": "cidr6"},
+    {"source": "ipverse", "path": "as/13414/ipv4-aggregated.txt", "as": "cidr4"},
+    {"source": "ipverse", "path": "as/13414/ipv6-aggregated.txt", "as": "cidr6"},
+    {"source": "ipverse", "path": "as/35995/ipv4-aggregated.txt", "as": "cidr4"}
    ]
   },
   {
    "id": "tiktok",
    "kind": "service",
-   "family": null,
+   "allow": ["p16-tiktokcdn-com.akamaized.net"],
    "names": [
-    {
-     "source": "allow-domains",
-     "path": "Services/tiktok.lst",
-     "as": "names"
-    }
+    {"source": "allow-domains", "path": "Services/tiktok.lst", "as": "names"},
+    {"source": "v2fly", "path": "tiktok", "as": "v2fly", "skip": ["bytedapm.com"]}
    ],
    "subnets": []
   },
   {
    "id": "linkedin",
    "kind": "service",
-   "family": null,
    "names": [
-    {
-     "source": "allow-domains",
-     "path": "Categories/block.lst",
-     "as": "names",
-     "only": [
-      "linkedin.com",
-      "licdn.com"
-     ]
-    }
+    {"source": "allow-domains", "path": "Categories/block.lst", "as": "names", "only": ["linkedin.com", "licdn.com"]},
+    {"source": "v2fly", "path": "linkedin", "as": "v2fly", "skip": ["bizographics.com", "l-0005.dc-msedge.net", "l-0005.l-msedge.net"]}
    ],
    "subnets": []
   },
   {
    "id": "twitch",
    "kind": "service",
-   "family": null,
+   "allow": [".cloudfront.net"],
    "names": [
-    {
-     "source": "allow-domains",
-     "path": "Categories/geoblock.lst",
-     "as": "names",
-     "only": [
-      "twitch.tv",
-      "ttvnw.net"
-     ]
-    }
+    {"source": "allow-domains", "path": "Categories/geoblock.lst", "as": "names", "only": ["twitch.tv", "ttvnw.net"]},
+    {"source": "v2fly", "path": "twitch", "as": "v2fly", "skip": ["d1mhjrowxxagfy.cloudfront.net", "d1xhnb4ptk05mw.cloudfront.net", "d1ymi26ma8va5x.cloudfront.net", "d2e2de1etea730.cloudfront.net", "d2vjef5jvl6bfs.cloudfront.net", "dqrpb9wgowsf5.cloudfront.net"]}
    ],
    "subnets": []
   },
   {
    "id": "netflix",
    "kind": "service",
-   "family": null,
    "names": [
-    {
-     "source": "allow-domains",
-     "path": "Categories/geoblock.lst",
-     "as": "names",
-     "only": [
-      "netflix.com",
-      "netflix.net",
-      "netflix.ca",
-      "nflxext.com",
-      "nflximg.com",
-      "nflximg.net",
-      "nflxsearch.net",
-      "nflxso.net",
-      "nflxvideo.net"
-     ]
-    }
+    {"source": "allow-domains", "path": "Categories/geoblock.lst", "as": "names", "only": ["netflix.com", "netflix.net", "netflix.ca", "nflxext.com", "nflximg.com", "nflximg.net", "nflxsearch.net", "nflxso.net", "nflxvideo.net"]},
+    {"source": "v2fly", "path": "netflix", "as": "v2fly", "skip": ["fast.com", "netflixdnstest0.com"]}
    ],
    "subnets": []
   },
   {
    "id": "spotify",
    "kind": "service",
-   "family": null,
+   "allow": [".akamaized.net"],
    "names": [
-    {
-     "source": "allow-domains",
-     "path": "Categories/geoblock.lst",
-     "as": "names",
-     "only": [
-      "spotify.com"
-     ]
-    }
+    {"source": "allow-domains", "path": "Categories/geoblock.lst", "as": "names", "only": ["spotify.com"]},
+    {"source": "v2fly", "path": "spotify", "as": "v2fly"}
    ],
    "subnets": []
   },
   {
    "id": "chatgpt",
    "kind": "service",
-   "family": null,
+   "allow": ["openai.com.cdn.cloudflare.net", "chat.openai.com.cdn.cloudflare.net", "openaiapi-site.azureedge.net", "production-openaicom-storage.azureedge.net", "openaiassets.blob.core.windows.net", "openaicomproductionae4b.blob.core.windows.net", "openaicom.imgix.net", "chatgpt.livekit.cloud", "host.livekit.cloud", "turn.livekit.cloud"],
    "names": [
-    {
-     "source": "allow-domains",
-     "path": "Categories/geoblock.lst",
-     "as": "names",
-     "only": [
-      "openai.com",
-      "chatgpt.com",
-      "oaistatic.com",
-      "oaiusercontent.com",
-      "sora.com",
-      "chat.openai.com.cdn.cloudflare.net",
-      "production-openaicom-storage.azureedge.net"
-     ]
-    }
+    {"source": "allow-domains", "path": "Categories/geoblock.lst", "as": "names", "only": ["openai.com", "chatgpt.com", "oaistatic.com", "oaiusercontent.com", "sora.com", "chat.openai.com.cdn.cloudflare.net", "production-openaicom-storage.azureedge.net"]},
+    {"source": "v2fly", "path": "openai", "as": "v2fly"}
    ],
    "subnets": []
   },
   {
    "id": "claude",
    "kind": "service",
-   "family": null,
+   "allow": ["servd-anthropic-website.b-cdn.net"],
    "names": [
-    {
-     "source": "allow-domains",
-     "path": "Categories/geoblock.lst",
-     "as": "names",
-     "only": [
-      "claude.ai",
-      "claude.com",
-      "anthropic.com"
-     ]
-    }
+    {"source": "allow-domains", "path": "Categories/geoblock.lst", "as": "names", "only": ["claude.ai", "claude.com", "anthropic.com"]},
+    {"source": "v2fly", "path": "anthropic", "as": "v2fly"}
    ],
    "subnets": []
   },
   {
    "id": "gemini",
    "kind": "service",
-   "family": null,
+   "allow": [".googleapis.com", "firebaseinstallations.googleapis.com", "gemini.gstatic.com", "stitch.withgoogle.com"],
    "names": [
-    {
-     "source": "allow-domains",
-     "path": "Services/google_ai.lst",
-     "as": "names"
-    }
+    {"source": "allow-domains", "path": "Services/google_ai.lst", "as": "names"},
+    {"source": "v2fly", "path": "google-deepmind", "as": "v2fly"}
    ],
    "subnets": []
   },
   {
    "id": "grok",
    "kind": "service",
-   "family": "x",
    "names": [
-    {
-     "source": "allow-domains",
-     "path": "Categories/geoblock.lst",
-     "as": "names",
-     "only": [
-      "x.ai",
-      "grok.com"
-     ]
-    }
+    {"source": "allow-domains", "path": "Categories/geoblock.lst", "as": "names", "only": ["x.ai", "grok.com"]},
+    {"source": "v2fly", "path": "xai", "as": "v2fly", "skip": ["grok.x.com"]}
    ],
    "subnets": []
   },
   {
    "id": "perplexity",
    "kind": "service",
-   "family": null,
-   "names": [],
+   "allow": ["ppl-ai-file-upload.s3.amazonaws.com", "pplx-res.cloudinary.com"],
+   "names": [
+    {"source": "v2fly", "path": "perplexity", "as": "v2fly"}
+   ],
    "subnets": []
   },
   {
    "id": "copilot",
    "kind": "service",
-   "family": null,
    "names": [
-    {
-     "source": "allow-domains",
-     "path": "Categories/geoblock.lst",
-     "as": "names",
-     "only": [
-      "copilot.microsoft.com"
-     ]
-    }
+    {"source": "allow-domains", "path": "Categories/geoblock.lst", "as": "names", "only": ["copilot.microsoft.com"]},
+    {"source": "v2fly", "path": "category-ai-!cn", "as": "v2fly", "only": ["copilot.microsoft.com", "copilot.com", "copilot.cloud.microsoft"]}
    ],
    "subnets": []
   },
   {
    "id": "midjourney",
    "kind": "service",
-   "family": null,
-   "names": [],
+   "names": [
+    {"source": "v2fly", "path": "category-ai-!cn", "as": "v2fly", "only": ["midjourney.com"]}
+   ],
    "subnets": []
   },
   {
    "id": "notion",
    "kind": "service",
-   "family": null,
+   "allow": ["notion.site"],
    "names": [
-    {
-     "source": "allow-domains",
-     "path": "Categories/geoblock.lst",
-     "as": "names",
-     "only": [
-      "notion.so",
-      "notion.com",
-      "notion.new",
-      "notion.site",
-      "notion-static.com"
-     ]
-    }
+    {"source": "allow-domains", "path": "Categories/geoblock.lst", "as": "names", "only": ["notion.so", "notion.com", "notion.new", "notion.site", "notion-static.com"]},
+    {"source": "v2fly", "path": "notion", "as": "v2fly"}
    ],
    "subnets": []
   },
   {
    "id": "docker",
    "kind": "service",
-   "family": null,
-   "names": [],
+   "allow": ["docker-images-prod.6aa30f8b08e16409b46e0173d6de2f56.r2.cloudflarestorage.com"],
+   "names": [
+    {"source": "v2fly", "path": "docker", "as": "v2fly"}
+   ],
    "subnets": []
   },
   {
    "id": "github",
    "kind": "service",
-   "family": null,
-   "names": [],
+   "allow": ["github.io", ".s3.amazonaws.com"],
+   "names": [
+    {"source": "v2fly", "path": "github", "as": "v2fly", "skip": ["productionresultssa*.blob.core.windows.net"]},
+    {"source": "v2fly", "path": "github-copilot", "as": "v2fly"}
+   ],
    "subnets": []
   },
   {
    "id": "reddit",
    "kind": "service",
-   "family": null,
-   "names": [],
+   "names": [
+    {"source": "v2fly", "path": "reddit", "as": "v2fly"}
+   ],
    "subnets": []
   },
   {
    "id": "pinterest",
    "kind": "service",
-   "family": null,
-   "names": [],
+   "names": [
+    {"source": "v2fly", "path": "pinterest", "as": "v2fly"}
+   ],
    "subnets": []
   },
   {
    "id": "tumblr",
    "kind": "service",
-   "family": null,
-   "names": [],
+   "names": [
+    {"source": "v2fly", "path": "tumblr", "as": "v2fly"}
+   ],
    "subnets": []
   },
   {
    "id": "patreon",
    "kind": "service",
-   "family": null,
-   "names": [],
+   "names": [
+    {"source": "v2fly", "path": "patreon", "as": "v2fly"}
+   ],
    "subnets": []
   },
   {
    "id": "medium",
    "kind": "service",
-   "family": null,
-   "names": [],
+   "names": [
+    {"source": "v2fly", "path": "medium", "as": "v2fly"}
+   ],
    "subnets": []
   },
   {
    "id": "quora",
    "kind": "service",
-   "family": null,
-   "names": [],
+   "names": [
+    {"source": "v2fly", "path": "quora", "as": "v2fly"}
+   ],
    "subnets": []
   },
   {
    "id": "soundcloud",
    "kind": "service",
-   "family": null,
-   "names": [],
+   "names": [
+    {"source": "v2fly", "path": "soundcloud", "as": "v2fly"}
+   ],
    "subnets": []
   },
   {
    "id": "kick",
    "kind": "service",
-   "family": null,
-   "names": [],
+   "names": [
+    {"source": "v2fly", "path": "kick", "as": "v2fly"}
+   ],
    "subnets": []
   },
   {
    "id": "vimeo",
    "kind": "service",
-   "family": null,
-   "names": [],
+   "names": [
+    {"source": "v2fly", "path": "vimeo", "as": "v2fly", "skip": ["vhxqa*.com", "vimeo-staging*.com"]}
+   ],
    "subnets": []
   },
   {
    "id": "disneyplus",
    "kind": "service",
-   "family": null,
-   "names": [],
+   "names": [
+    {"source": "v2fly", "path": "disney", "as": "v2fly", "only": ["disney-plus.net", "disneyplus.com", "dssott.com", "disneystreaming.com", "streamingdisney.net"]},
+    {"source": "v2fly", "path": "bamtech", "as": "v2fly", "only": ["bamgrid.com", "bamtech.net"]}
+   ],
    "subnets": []
   },
   {
    "id": "max",
    "kind": "service",
-   "family": null,
-   "names": [],
+   "names": [
+    {"source": "v2fly", "path": "hbo", "as": "v2fly", "only": ["hbomax.com", "hbomax.eu", "hbomaxcdn.com", "max.com", "maxgo.com", "discomax.com", "hbo.com", "hbo.eu", "hbogo.com", "hbogo.eu", "hbonow.com"]}
+   ],
    "subnets": []
   },
   {
    "id": "mistral",
    "kind": "service",
-   "family": null,
-   "names": [],
+   "names": [
+    {"source": "v2fly", "path": "category-ai-!cn", "as": "v2fly", "only": ["mistral.ai"]}
+   ],
    "subnets": []
   },
   {
    "id": "huggingface",
    "kind": "service",
-   "family": null,
-   "names": [],
+   "allow": ["hf.space"],
+   "names": [
+    {"source": "v2fly", "path": "huggingface", "as": "v2fly"}
+   ],
    "subnets": []
   },
   {
    "id": "characterai",
    "kind": "service",
-   "family": null,
    "names": [],
    "subnets": []
   },
   {
    "id": "poe",
    "kind": "service",
-   "family": null,
-   "names": [],
+   "names": [
+    {"source": "v2fly", "path": "poe", "as": "v2fly"}
+   ],
    "subnets": []
   },
   {
    "id": "deepl",
    "kind": "service",
-   "family": null,
    "names": [
-    {
-     "source": "allow-domains",
-     "path": "Categories/geoblock.lst",
-     "as": "names",
-     "only": [
-      "deepl.com"
-     ]
-    }
+    {"source": "allow-domains", "path": "Categories/geoblock.lst", "as": "names", "only": ["deepl.com"]}
    ],
    "subnets": []
   },
   {
    "id": "elevenlabs",
    "kind": "service",
-   "family": null,
-   "names": [],
+   "names": [
+    {"source": "v2fly", "path": "elevenlabs", "as": "v2fly"}
+   ],
    "subnets": []
   },
   {
    "id": "cursor",
    "kind": "service",
-   "family": null,
    "names": [
-    {
-     "source": "allow-domains",
-     "path": "Categories/geoblock.lst",
-     "as": "names",
-     "only": [
-      "cursorapi.com"
-     ]
-    }
+    {"source": "allow-domains", "path": "Categories/geoblock.lst", "as": "names", "only": ["cursorapi.com"]},
+    {"source": "v2fly", "path": "cursor", "as": "v2fly"}
    ],
    "subnets": []
   },
   {
    "id": "canva",
    "kind": "service",
-   "family": null,
    "names": [
-    {
-     "source": "allow-domains",
-     "path": "Categories/geoblock.lst",
-     "as": "names",
-     "only": [
-      "canva.com",
-      "canva.dev"
-     ]
-    }
+    {"source": "allow-domains", "path": "Categories/geoblock.lst", "as": "names", "only": ["canva.com", "canva.dev"]},
+    {"source": "v2fly", "path": "canva", "as": "v2fly", "skip": ["affinity.api.serifservices.com", "affinity.studio", "affinity-*.s3.amazonaws.com"]}
    ],
    "subnets": []
   },
   {
    "id": "figma",
    "kind": "service",
-   "family": null,
-   "names": [],
+   "names": [
+    {"source": "v2fly", "path": "figma", "as": "v2fly"}
+   ],
    "subnets": []
   },
   {
    "id": "jetbrains",
    "kind": "service",
-   "family": null,
-   "names": [],
+   "names": [
+    {"source": "v2fly", "path": "jetbrains", "as": "v2fly"},
+    {"source": "v2fly", "path": "jetbrains-ai", "as": "v2fly"}
+   ],
    "subnets": []
   },
   {
    "id": "proton",
    "kind": "service",
-   "family": null,
-   "names": [],
+   "names": [
+    {"source": "v2fly", "path": "protonmail", "as": "v2fly"}
+   ],
    "subnets": []
   },
   {
    "id": "torproject",
    "kind": "service",
-   "family": null,
-   "names": [],
+   "names": [
+    {"source": "v2fly", "path": "torproject", "as": "v2fly"}
+   ],
    "subnets": []
   },
   {
    "id": "denuvo",
    "kind": "service",
-   "family": null,
    "names": [],
    "subnets": []
   },
   {
    "id": "discord",
    "kind": "service",
-   "family": null,
+   "allow": ["discord-attachments-uploads-prd.storage.googleapis.com"],
    "names": [
-    {
-     "source": "allow-domains",
-     "path": "Services/discord.lst",
-     "as": "names"
-    }
+    {"source": "allow-domains", "path": "Services/discord.lst", "as": "names"},
+    {"source": "v2fly", "path": "discord", "as": "v2fly", "skip": ["airhorn.solutions", "airhornbot.com", "bigbeans.solutions", "watchanimeattheoffice.com", "hammerandchisel.ssl.zendesk.com", "discordapp.io"]}
    ],
    "subnets": [
-    {
-     "source": "allow-domains",
-     "path": "Subnets/IPv4/discord.lst",
-     "as": "cidr4"
-    },
-    {
-     "source": "allow-domains",
-     "path": "Subnets/IPv6/discord.lst",
-     "as": "cidr6"
-    }
+    {"source": "allow-domains", "path": "Subnets/IPv4/discord.lst", "as": "cidr4"},
+    {"source": "allow-domains", "path": "Subnets/IPv6/discord.lst", "as": "cidr6"}
    ]
   },
   {
    "id": "youtube",
    "kind": "service",
-   "family": null,
+   "allow": [".googleapis.com", "jnn-pa.googleapis.com", "yt3.googleusercontent.com"],
    "names": [
-    {
-     "source": "allow-domains",
-     "path": "Services/youtube.lst",
-     "as": "names"
-    }
+    {"source": "allow-domains", "path": "Services/youtube.lst", "as": "names"},
+    {"source": "v2fly", "path": "youtube", "as": "v2fly", "only": ["ggpht.com", "googlevideo.com", "wide-youtube.l.google.com", "withyoutube.com", "youtu.be", "youtube-nocookie.com", "youtube-ui.l.google.com", "youtube.com", "youtube.googleapis.com", "youtubeeducation.com", "youtubeembeddedplayer.googleapis.com", "youtubefanfest.com", "youtubegaming.com", "youtubego.com", "youtubei.googleapis.com", "youtubekids.com", "youtubemobilesupport.com", "yt.be", "yt3.googleusercontent.com", "ytimg.com"]}
    ],
    "subnets": []
   },
   {
    "id": "community_anime",
    "kind": "community",
-   "family": null,
    "names": [
-    {
-     "source": "allow-domains",
-     "path": "Categories/anime.lst",
-     "as": "names"
-    }
+    {"source": "allow-domains", "path": "Categories/anime.lst", "as": "names"}
    ],
    "subnets": []
   },
   {
    "id": "community_block",
    "kind": "community",
-   "family": null,
+   "allow": ["pages.dev", "zendesk.com"],
    "names": [
-    {
-     "source": "allow-domains",
-     "path": "Categories/block.lst",
-     "as": "names"
-    }
+    {"source": "allow-domains", "path": "Categories/block.lst", "as": "names"}
    ],
    "subnets": []
   },
   {
    "id": "community_cloudflare",
    "kind": "community",
-   "family": null,
+   "allow": ["cdnjs.com", "cloudflare.com", "one.one.one.one"],
    "names": [
-    {
-     "source": "allow-domains",
-     "path": "Services/cloudflare.lst",
-     "as": "names"
-    }
+    {"source": "allow-domains", "path": "Services/cloudflare.lst", "as": "names"}
    ],
    "subnets": [
-    {
-     "source": "allow-domains",
-     "path": "Subnets/IPv4/cloudflare.lst",
-     "as": "cidr4"
-    },
-    {
-     "source": "allow-domains",
-     "path": "Subnets/IPv6/cloudflare.lst",
-     "as": "cidr6"
-    }
+    {"source": "allow-domains", "path": "Subnets/IPv4/cloudflare.lst", "as": "cidr4"},
+    {"source": "allow-domains", "path": "Subnets/IPv6/cloudflare.lst", "as": "cidr6"},
+    {"source": "cloudflare", "path": "ips-v4", "as": "cidr4"},
+    {"source": "cloudflare", "path": "ips-v6", "as": "cidr6"}
    ]
   },
   {
    "id": "community_cloudfront",
    "kind": "community",
-   "family": null,
+   "allow": ["cloudfront.net"],
    "names": [
-    {
-     "source": "allow-domains",
-     "path": "Services/cloudfront.lst",
-     "as": "names"
-    }
+    {"source": "allow-domains", "path": "Services/cloudfront.lst", "as": "names"}
    ],
    "subnets": [
-    {
-     "source": "allow-domains",
-     "path": "Subnets/IPv4/cloudfront.lst",
-     "as": "cidr4"
-    },
-    {
-     "source": "allow-domains",
-     "path": "Subnets/IPv6/cloudfront.lst",
-     "as": "cidr6"
-    }
+    {"source": "allow-domains", "path": "Subnets/IPv4/cloudfront.lst", "as": "cidr4"},
+    {"source": "allow-domains", "path": "Subnets/IPv6/cloudfront.lst", "as": "cidr6"},
+    {"source": "aws", "path": "ip-ranges.json", "as": "aws", "pick": "CLOUDFRONT"}
    ]
   },
   {
    "id": "community_digitalocean",
    "kind": "community",
-   "family": null,
+   "allow": ["digitaloceanspaces.com"],
    "names": [
-    {
-     "source": "allow-domains",
-     "path": "Services/digitalocean.lst",
-     "as": "names"
-    }
+    {"source": "allow-domains", "path": "Services/digitalocean.lst", "as": "names"},
+    {"source": "v2fly", "path": "digitalocean", "as": "v2fly", "skip": ["nginxconfig.io"]}
    ],
    "subnets": [
-    {
-     "source": "allow-domains",
-     "path": "Subnets/IPv4/digitalocean.lst",
-     "as": "cidr4"
-    },
-    {
-     "source": "allow-domains",
-     "path": "Subnets/IPv6/digitalocean.lst",
-     "as": "cidr6"
-    }
+    {"source": "allow-domains", "path": "Subnets/IPv4/digitalocean.lst", "as": "cidr4"},
+    {"source": "allow-domains", "path": "Subnets/IPv6/digitalocean.lst", "as": "cidr6"},
+    {"source": "digitalocean", "path": "google.csv", "as": "csv"}
    ]
   },
   {
    "id": "community_geoblock",
    "kind": "community",
-   "family": null,
+   "allow": ["downloads.intercomcdn.com", "geolocation.onetrust.com", "intercom.io", "notion.site", "oraclecloud.com", "sentry.io"],
    "names": [
-    {
-     "source": "allow-domains",
-     "path": "Categories/geoblock.lst",
-     "as": "names"
-    }
+    {"source": "allow-domains", "path": "Categories/geoblock.lst", "as": "names"},
+    {"source": "refilter", "path": "community.lst", "as": "names", "rest": true, "skip": ["*nintendo*", "*pokemon*", "*mario*", "*wario*", "*donkeykong*", "wii*", "*smashbros*", "*splatoon*", "xn--mts47c3w9b1qr.*", "ac-pocketcamp.com", "amiibo.com", "bowsersinsidestory.com", "dialga.com", "diddykongracing.com", "dkr.com", "excitebots.com", "miitomo.com", "miiverse.com", "personaltrainermath.com", "pokedex3d.com", "starfox.com", "xenoblade.com", "roblox.com", "rbxcdn.com", "roblox-api.arkoselabs.com", "ppy.sh", "signon*.deadorbit.net", "signon*.gravityshavings.net", "snap.com", "snapchat.com", "snapkit.com", "sc-static.net", "sc-jpl.com", "snap-storage-cdn.l.google.com", "telegram.app", "telegram.com", "telegram.dev", "whatsapp-plus.*", "pbs.twimg.com.cdn.cloudflare.net", "video.twimg.com.cdn.cloudflare.net", "openaicom-api-*.azurefd.net", "paypal.com", "tailscale.com", "cloudflareclient.com", "unfiltered.adguard-dns.com", "d.docs.live.net", "edge.microsoft.com", "edgeservices.bing.com", "mobile.events.data.microsoft.com", "adobe.ipp", "adobe.newoa", "adobe.ntp", "adobedtm.com", "wheather.com", "beyond.hg-cdn.com", "raw-data.gitlab.io", "app.m3u.in", "ipburger.com", "proxyscrape.com", "localbitcoins.com", "pump.fun", "fork.pet", "czx.to", "bitcoin.org", "aplawrence.com", "gtagarage.com", "itdog.info", "mega.co.nz", "libgen.rs", "4pda.ru", "appstorrent.ru", "exler.ru", "forum.voynaplemyon.com", "gordonua.com", "hyperhost.ua", "mchost.guru", "memohrc.org", "meteo.paraplan.net", "mrakopedia.net", "onlinesim.ru", "openwrt.wk.cz", "pcbway.ru", "php.su", "piccy.info", "pushbr.com", "kpapp.link", "saverudata.info", "sebeanus.online", "seedoff.zannn.top", "sovanews.tv", "stulchik.net", "torrent.by", "underver.se", "uniongang.tv", "vipdrive.net", "weblance.com.ua", "windguru.cz", "www.hrw.org", "www.stalker2.com", "znanija.com", "fex.net", "f95zone.to", "freeanimehentai.net", "hanime-cdn.com", "hath.network", "island-of-pleasure.site", "kemono.cr", "nyaa.si", "nyaa.tracker.wf", "redtube.com"]}
    ],
    "subnets": []
   },
   {
    "id": "community_google_meet",
    "kind": "community",
-   "family": null,
    "names": [
-    {
-     "source": "allow-domains",
-     "path": "Services/google_meet.lst",
-     "as": "names"
-    }
+    {"source": "allow-domains", "path": "Services/google_meet.lst", "as": "names"}
    ],
    "subnets": [
-    {
-     "source": "allow-domains",
-     "path": "Subnets/IPv4/google_meet.lst",
-     "as": "cidr4"
-    },
-    {
-     "source": "allow-domains",
-     "path": "Subnets/IPv6/google_meet.lst",
-     "as": "cidr6"
-    }
+    {"source": "allow-domains", "path": "Subnets/IPv4/google_meet.lst", "as": "cidr4"},
+    {"source": "allow-domains", "path": "Subnets/IPv6/google_meet.lst", "as": "cidr6"}
    ]
   },
   {
    "id": "community_google_play",
    "kind": "community",
-   "family": null,
+   "allow": ["beacons.gvt2.com", "connectivitycheck.gstatic.com", "gvt1.com", "lh3.googleusercontent.com", "play-fe.googleapis.com", "play.googleapis.com"],
    "names": [
-    {
-     "source": "allow-domains",
-     "path": "Services/google_play.lst",
-     "as": "names"
-    }
+    {"source": "allow-domains", "path": "Services/google_play.lst", "as": "names"},
+    {"source": "v2fly", "path": "google-play", "as": "v2fly"}
    ],
    "subnets": []
   },
   {
    "id": "community_hdrezka",
    "kind": "community",
-   "family": null,
    "names": [
-    {
-     "source": "allow-domains",
-     "path": "Services/hdrezka.lst",
-     "as": "names"
-    }
+    {"source": "allow-domains", "path": "Services/hdrezka.lst", "as": "names"},
+    {"source": "v2fly", "path": "hdrezka", "as": "v2fly", "skip": ["hdrezka.co", "hdrezka.org", "hdrezka.site"]}
    ],
    "subnets": []
   },
   {
    "id": "community_hetzner",
    "kind": "community",
-   "family": null,
    "names": [
-    {
-     "source": "allow-domains",
-     "path": "Services/hetzner.lst",
-     "as": "names"
-    }
+    {"source": "allow-domains", "path": "Services/hetzner.lst", "as": "names"},
+    {"source": "v2fly", "path": "hetzner", "as": "v2fly"}
    ],
    "subnets": [
-    {
-     "source": "allow-domains",
-     "path": "Subnets/IPv4/hetzner.lst",
-     "as": "cidr4"
-    },
-    {
-     "source": "allow-domains",
-     "path": "Subnets/IPv6/hetzner.lst",
-     "as": "cidr6"
-    }
+    {"source": "allow-domains", "path": "Subnets/IPv4/hetzner.lst", "as": "cidr4"},
+    {"source": "allow-domains", "path": "Subnets/IPv6/hetzner.lst", "as": "cidr6"},
+    {"source": "ipverse", "path": "as/24940/ipv4-aggregated.txt", "as": "cidr4"},
+    {"source": "ipverse", "path": "as/24940/ipv6-aggregated.txt", "as": "cidr6"}
    ]
   },
   {
    "id": "community_hodca",
    "kind": "community",
-   "family": null,
+   "allow": ["amazon.com", "amazonaws.com", "cloudflare.com", "cloudflarestorage.com", "cloudfront.net", "ds-servers.com", "imagedelivery.net", "qualtrics.com", "use.typekit.net", "windowsupdate.com"],
    "names": [
-    {
-     "source": "allow-domains",
-     "path": "Categories/hodca.lst",
-     "as": "names"
-    }
+    {"source": "allow-domains", "path": "Categories/hodca.lst", "as": "names"}
    ],
    "subnets": []
   },
   {
    "id": "community_news",
    "kind": "community",
-   "family": null,
    "names": [
-    {
-     "source": "allow-domains",
-     "path": "Categories/news.lst",
-     "as": "names"
-    }
+    {"source": "allow-domains", "path": "Categories/news.lst", "as": "names"},
+    {"source": "v2fly", "path": "category-media-ru-blocked", "as": "v2fly", "skip": ["sobesednik.ru", "zasekin.ru"]}
    ],
    "subnets": []
   },
   {
    "id": "community_ovh",
    "kind": "community",
-   "family": null,
    "names": [
-    {
-     "source": "allow-domains",
-     "path": "Services/ovh.lst",
-     "as": "names"
-    }
+    {"source": "allow-domains", "path": "Services/ovh.lst", "as": "names"}
    ],
    "subnets": [
-    {
-     "source": "allow-domains",
-     "path": "Subnets/IPv4/ovh.lst",
-     "as": "cidr4"
-    },
-    {
-     "source": "allow-domains",
-     "path": "Subnets/IPv6/ovh.lst",
-     "as": "cidr6"
-    }
+    {"source": "allow-domains", "path": "Subnets/IPv4/ovh.lst", "as": "cidr4"},
+    {"source": "allow-domains", "path": "Subnets/IPv6/ovh.lst", "as": "cidr6"},
+    {"source": "ipverse", "path": "as/16276/ipv4-aggregated.txt", "as": "cidr4"},
+    {"source": "ipverse", "path": "as/16276/ipv6-aggregated.txt", "as": "cidr6"}
    ]
   },
   {
    "id": "community_porn",
    "kind": "community",
-   "family": null,
    "names": [
-    {
-     "source": "allow-domains",
-     "path": "Categories/porn.lst",
-     "as": "names"
-    }
+    {"source": "allow-domains", "path": "Categories/porn.lst", "as": "names"},
+    {"source": "v2fly", "path": "pornhub", "as": "v2fly"},
+    {"source": "v2fly", "path": "xhamster", "as": "v2fly", "skip": ["widgets.stripst.com"]},
+    {"source": "v2fly", "path": "xnxx", "as": "v2fly"},
+    {"source": "v2fly", "path": "xvideos", "as": "v2fly"}
    ],
    "subnets": []
   },
   {
    "id": "community_russia_inside",
    "kind": "community",
-   "family": null,
+   "allow": ["downloads.intercomcdn.com", "geolocation.onetrust.com", "intercom.io", "jnn-pa.googleapis.com", "notion.site", "oraclecloud.com", "pages.dev", "sentry.io", "zendesk.com"],
    "names": [
-    {
-     "source": "allow-domains",
-     "path": "Russia/inside-raw.lst",
-     "as": "names"
-    }
+    {"source": "allow-domains", "path": "Russia/inside-raw.lst", "as": "names"},
+    {"source": "v2fly", "path": "category-media-ru-blocked", "as": "v2fly", "skip": ["sobesednik.ru", "zasekin.ru"]}
    ],
    "subnets": []
   },
   {
    "id": "community_russia_outside",
    "kind": "community",
-   "family": null,
+   "allow": ["gov.ru"],
+   "russian_ok": true,
    "names": [
-    {
-     "source": "allow-domains",
-     "path": "Russia/outside-raw.lst",
-     "as": "names"
-    }
+    {"source": "allow-domains", "path": "Russia/outside-raw.lst", "as": "names"}
    ],
    "subnets": []
   },
   {
    "id": "community_ukraine_inside",
    "kind": "community",
-   "family": null,
+   "allow": ["cdnvideo.ru", "com.ru", "gcdn.co", "gov.ru", "mil.ru", "onetrust.com", "ru.com", "sentry-cdn.com", "spb.ru", "yandexcloud.net"],
+   "russian_ok": true,
    "names": [
-    {
-     "source": "allow-domains",
-     "path": "Ukraine/inside-raw.lst",
-     "as": "names"
-    }
+    {"source": "allow-domains", "path": "Ukraine/inside-raw.lst", "as": "names"}
    ],
    "subnets": []
   }

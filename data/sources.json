@@ -23,21 +23,85 @@
    "enabled": true
   },
   {
-   "id": "runetfreedom",
-   "title": "runetfreedom/russia-v2ray-rules-dat",
-   "homepage": "https://github.com/runetfreedom/russia-v2ray-rules-dat",
-   "url": "https://raw.githubusercontent.com/runetfreedom/russia-v2ray-rules-dat/release/{path}",
-   "license": "Не проверена (сборка без сети): проверить до включения",
-   "refresh": "upstream обновляется каждые 6 часов",
-   "uses": "не подключён: адрес файла и размер списка нужно проверить `build_lists.py --probe-sources`, решение о слиянии — за владельцем",
-   "probe": [
-    {
-     "path": "ru-blocked.txt",
-     "as": "names"
-    }
-   ],
+   "id": "v2fly",
+   "title": "v2fly/domain-list-community",
+   "homepage": "https://github.com/v2fly/domain-list-community",
+   "url": "https://codeload.github.com/v2fly/domain-list-community/tar.gz/refs/heads/master",
+   "archive": "data",
+   "license_file": {
+    "path": "LICENSE",
+    "sha256": "b9d84a22870d3f21c91a4c6e410c9cc51d00902f5233ad0c84011479244bf7d2"
+   },
+   "license": "MIT, Copyright (c) 2018-2019 V2Ray (текст: licenses/v2fly-domain-list-community.txt)",
+   "refresh": "upstream меняется почти каждый день; опрашиваем каждые 6 часов",
+   "uses": "имена сервисов; список российских сайтов — для защиты (data/guards.json)",
    "optional": true,
-   "enabled": false
+   "enabled": true
+  },
+  {
+   "id": "refilter",
+   "title": "1andrevich/Re-filter-lists",
+   "homepage": "https://github.com/1andrevich/Re-filter-lists",
+   "url": "https://raw.githubusercontent.com/1andrevich/Re-filter-lists/main/{path}",
+   "license_file": {
+    "path": "LICENSE",
+    "sha256": "de33de3ad1990c02d46d9320074e89a74facfe8c9592948c263f2484254d8a07"
+   },
+   "license": "MIT, Copyright (c) 2024 Andrevich (текст: licenses/re-filter-lists.txt)",
+   "refresh": "upstream меняет свой список несколько раз в месяц; опрашиваем каждые 6 часов",
+   "uses": "community.lst: сайты, которые сами не пускают посетителей из России",
+   "optional": true,
+   "enabled": true
+  },
+  {
+   "id": "ipverse",
+   "title": "ipverse/as-ip-blocks",
+   "homepage": "https://github.com/ipverse/as-ip-blocks",
+   "url": "https://raw.githubusercontent.com/ipverse/as-ip-blocks/master/{path}",
+   "license_file": {
+    "path": "LICENSE",
+    "sha256": "a2010f343487d3f7618affe54f789f5487602331c0a8d03f49e9a7c547cf0499"
+   },
+   "license": "CC0-1.0 (общественное достояние)",
+   "refresh": "upstream обновляется каждый день; новые сети берём раз в неделю, чтобы роутеры не перечитывали списки каждый день",
+   "uses": "сети, которые объявляют Meta (AS32934), X (AS13414, AS35995), Hetzner (AS24940) и OVH (AS16276)",
+   "every_days": 7,
+   "optional": true,
+   "enabled": true
+  },
+  {
+   "id": "cloudflare",
+   "title": "Cloudflare: свои адреса",
+   "homepage": "https://www.cloudflare.com/ips/",
+   "url": "https://www.cloudflare.com/{path}",
+   "license": "Официальная страница Cloudflare; адресные диапазоны — факт, опубликованы для настройки сетей",
+   "refresh": "когда Cloudflare меняет диапазоны; опрашиваем каждые 6 часов",
+   "uses": "ips-v4, ips-v6: сети Cloudflare",
+   "optional": true,
+   "enabled": true
+  },
+  {
+   "id": "aws",
+   "title": "Amazon: адреса AWS",
+   "homepage": "https://docs.aws.amazon.com/vpc/latest/userguide/aws-ip-ranges.html",
+   "url": "https://ip-ranges.amazonaws.com/{path}",
+   "license": "Официальный файл Amazon; адресные диапазоны — факт, опубликованы для настройки сетей",
+   "refresh": "когда Amazon меняет диапазоны; опрашиваем каждые 6 часов",
+   "uses": "ip-ranges.json, только CloudFront",
+   "optional": true,
+   "enabled": true
+  },
+  {
+   "id": "digitalocean",
+   "title": "DigitalOcean: свои адреса",
+   "homepage": "https://www.digitalocean.com/geo/google.csv",
+   "url": "https://www.digitalocean.com/geo/{path}",
+   "license": "Официальный файл DigitalOcean; адресные диапазоны — факт, опубликованы для геобаз",
+   "refresh": "когда DigitalOcean меняет диапазоны; опрашиваем каждые 6 часов",
+   "uses": "google.csv: сети DigitalOcean",
+   "every_days": 7,
+   "optional": true,
+   "enabled": true
   }
  ],
  "own": {
