@@ -51,6 +51,11 @@ def is_same(asset, data):
     return asset.get("state") == "uploaded" and asset.get("digest") == "sha256:" + hashlib.sha256(data).hexdigest()
 
 
+def arrived(asset, data):
+    """The answer to an upload. GitHub may still be counting the digest then: the size has to do, the next run looks at the digest."""
+    return is_same(asset, data) or (asset.get("state") == "uploaded" and asset.get("digest") is None and asset.get("size") == len(data))
+
+
 def find(gh):
     """The release of the lists, also a draft that a failed run left; of several the published one."""
     found = [r for r in gh.pages("/releases") if r["tag_name"] == TAG]
@@ -79,7 +84,7 @@ def publish(gh, files, log=print):
     ready = {}
     for name in change:
         ready[name] = upload(name + NEW if name in assets else name, files[name])
-        if not is_same(ready[name], files[name]):
+        if not arrived(ready[name], files[name]):
             raise ValueError(f"{name} came to the release with another content")
     for name in change:
         if name in assets:

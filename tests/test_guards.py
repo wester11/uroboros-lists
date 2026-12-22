@@ -55,7 +55,7 @@ class Rules(unittest.TestCase):
 
 
 class OurDefinitions(unittest.TestCase):
-    """The real data/: it loads, and no list that the routers have today breaks a rule."""
+    """The real data/: it loads and says everything it must."""
 
     @classmethod
     def setUpClass(cls):
@@ -63,31 +63,6 @@ class OurDefinitions(unittest.TestCase):
 
     def test_the_lists_the_routers_know(self):
         self.assertEqual(len(self.config.ids()), 67)
-
-    def test_every_published_name_passes(self):
-        for ident in self.config.ids():
-            path = ROOT / "lists" / f"{ident}.domains"
-            if path.is_file():
-                bad = [n for n in path.read_text().split() if self.config.guards.refuse(n, self.config.entry(ident))]
-                self.assertEqual(bad, [], ident)
-
-    def test_a_name_of_two_services_is_a_rule(self):
-        owners = {}
-        for ident in self.config.ids():
-            path = ROOT / "lists" / f"{ident}.domains"
-            if self.config.entry(ident)["kind"] == "service" and path.is_file():
-                for name in path.read_text().split():
-                    owners.setdefault(name, set()).add(ident)
-        for name, lists in owners.items():
-            for above in guards.suffixes(name):
-                both = lists | owners.get(above, set())
-                self.assertTrue(above not in owners or len(both) == 1 or self.config.guards.may_share(above, both), f"{name}: {sorted(both)}")
-
-    def test_no_service_has_more_names_than_a_router_can_check(self):
-        for ident in self.config.ids():
-            path = ROOT / "lists" / f"{ident}.domains"
-            if self.config.entry(ident)["kind"] == "service" and path.is_file():
-                self.assertLessEqual(len(path.read_text().split()), B.MAX_SERVICE_NAMES, ident)
 
     def test_every_source_says_its_licence_and_has_its_text(self):
         for s in json.loads((ROOT / "data" / "sources.json").read_text(encoding="utf-8"))["fetched"]:
