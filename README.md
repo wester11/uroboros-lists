@@ -1,64 +1,99 @@
 # uroboros-lists
 
-Свежие списки сервисов для роутеров UROBOROS: имена сайтов (домены) и сети (подсети IPv4/IPv6) по каждому сервису —
-Telegram, Discord, YouTube, ИИ-сервисы и другие, а также общие списки заблокированного. Репозиторий собирает их сам и ничего не хранит,
-кроме списков, сборщика и описания источников. Игровых списков здесь нет: они в пакете UROBOROS и обновляются вместе с ним.
+[Русский](#по-русски) · [English](#in-english)
 
-## Как роутер этим пользуется
+## По-русски
 
-1. Скачивает `lists/manifest.json` (время сборки, номер формата, у каждого файла — `sha256` и число строк) и подпись рядом,
-   `lists/manifest.json.sig`. Без верной подписи роутер не берёт ничего (см. «Подпись»).
-2. Скачивает только изменившиеся файлы `lists/<id>.domains`, `lists/<id>.subnets4`, `lists/<id>.subnets6`
-   (одна запись в строке; `id` — имя сервиса или общего списка) и сверяет `sha256`.
-3. Адреса по очереди: `raw.githubusercontent.com/wester11/uroboros-lists/main/lists/…`, затем
-   `cdn.jsdelivr.net/gh/wester11/uroboros-lists@main/lists/…`. Не скачалось или не сошлась сумма — остаются прежние списки,
-   а если их нет — те, что лежат в пакете UROBOROS. Файлы, которых нет в манифесте (например, игровые списки), роутер всегда берёт из пакета.
+Здесь лежат списки сервисов для роутеров UROBOROS: какие имена сайтов и какие сети принадлежат Telegram, Discord, YouTube, ChatGPT и другим.
+По ним роутер понимает, что открывать через VPN. Всего 67 списков. Они собираются сами каждые 6 часов, роутер скачивает их тоже сам.
 
-## Подпись
+Игр здесь нет: игровые списки лежат в пакете UROBOROS и обновляются вместе с ним.
 
-Перечень подписывает сборка программой `usign` из OpenWrt. Открытый ключ — `keys/lists.pub`, такой же лежит в пакете UROBOROS на
-роутере. Закрытый ключ хранится только в секрете репозитория `LISTS_SIGNING_KEY` (Settings → Secrets and variables → Actions) —
-весь файл закрытого ключа, обе строки. Пока секрет не задан, сборка заканчивается ошибкой и ничего не публикует. Сменить ключ
-можно только вместе с новой версией пакета UROBOROS: роутер верит тому ключу, который пришёл с пакетом.
+### Как это работает
 
-## Как часто обновляется
+1. Каждые 6 часов сборка на GitHub спрашивает открытые источники (их восемь, они перечислены в [SOURCES.md](SOURCES.md)).
+2. Каждое имя проходит проверку. Не пройдёт целая зона (`com.ru`), общая сеть, где живёт пол-интернета (`cloudfront.net`), корень огромной
+   компании (`google.com`), российский банк, магазин или госуслуги. Имя одного сервиса не попадает в список другого. Правила лежат в `data/guards.json`.
+3. Если списки изменились, сборка подписывает их и выкладывает.
+4. Роутер скачивает перечень `lists/manifest.json`, проверяет подпись и берёт только те файлы, которые изменились.
 
-Сборка идёт каждые 6 часов, при каждом изменении репозитория и вручную (вкладка Actions → `build-lists` → Run workflow).
-Коммит появляется только когда содержимое изменилось; `built_at` в манифесте — время последнего изменения, а не последней проверки.
+Роутер пробует три адреса по очереди: `raw.githubusercontent.com`, `cdn.jsdelivr.net` и выпуск (Releases) этого репозитория. Везде лежат одни и те
+же подписанные файлы. Если ничего не скачалось или не сошлась сумма, на роутере остаются прежние списки.
 
-## Когда файл не обновляется
+### Если источник сломался
 
-Файл остаётся прежним (причина — в журнале сборки и в `kept` манифеста), если:
+- Сайт источника не отвечает, вместо списка пришла страница, список вдруг стал вдвое короче или в разы длиннее: берётся последняя хорошая
+  копия этого источника (папка `status/sources`). Остальные источники того же списка остаются свежими. Роутеры ничего не теряют.
+- Сменилась лицензия источника: он останавливается, пока её не прочитает человек.
+- Сломано больше двух дней: в репозитории сама открывается одна задача (Issues) и сама закрывается, когда всё заработало.
+- Источник действительно изменился: Actions → `build-lists` → Run workflow, в поле `accept` вписать его имя из `data/sources.json`.
 
-- источник не скачался, пуст или это не список (страница HTML, мусор);
-- новый файл пуст или в нём меньше половины строк прежнего;
-- новый файл больше 2 МБ (роутер такой не примет);
-- адрес, который обязан входить в список (центры обработки данных Telegram), в него не попал.
+### Работает ли сборка
 
-Если для файла нет прежней версии, сборка завершается ошибкой и ничего не коммитит. Так же она заканчивается, когда все списки вместе
-больше 2 МБ: роутер такой набор не примет.
+Файл [`status/last_check.json`](status/last_check.json): `checked_at` это время последней удачной проверки (обновляется раз в день, даже если списки
+те же), `problems` это то, что сейчас не работает и с какого времени. Роутеры этот файл не читают: из-за него они ничего не скачивают заново.
+Время в `lists/manifest.json` другое: это время последнего **изменения** списков.
 
-## Что где лежит
+### Подпись
+
+Перечень подписан программой `usign` из OpenWrt. Открытый ключ лежит в `keys/lists.pub` и в пакете UROBOROS на роутере, закрытый только в секрете
+репозитория `LISTS_SIGNING_KEY`. Его видит один шаг сборки, который не запускает ничего из этого репозитория. Запросы на слияние от
+посторонних сборку не запускают, до ключа им не добраться. Сменить ключ можно только вместе с новой версией пакета UROBOROS.
+
+### Что где лежит
 
 | Путь | Что это |
 |---|---|
-| `lists/` | готовые списки, `manifest.json` и его подпись — руками не править, их пишет сборка |
-| `keys/lists.pub` | открытый ключ подписи (не секрет) |
-| `data/sources.json` | откуда скачиваем (адрес, лицензия, как часто) и откуда наши собственные строки |
-| `data/lists.json` | из каких файлов источников собран каждый список |
-| `data/additions.tsv` | наши добавки: список, вид, значение и **источник каждой строки** |
-| `generator/build_lists.py` | сборщик (Python 3, только стандартная библиотека) |
-| `generator/scan_publish.py` | проверка перед коммитом: нет секретов, адресов узлов и чужих данных |
-| `SOURCES.md` | источники: ссылка, лицензия, что берём, как часто обновляется |
+| `lists/` | готовые списки, их перечень `manifest.json` и подпись. Руками не править: их пишет сборка |
+| `status/` | последние хорошие копии источников и время последней проверки. Тоже пишет сборка |
+| `data/sources.json` | откуда скачиваем: адрес, лицензия, как часто |
+| `data/lists.json` | из чего собран каждый список и что в нём лишнее (`skip`) |
+| `data/guards.json` | чего в списках не бывает никогда |
+| `data/additions.tsv` | наши собственные строки, у каждой записано, откуда она |
+| `generator/` | программы сборки (Python 3 без дополнительных библиотек) |
+| `tests/` | проверки программ, сети им не нужно |
+| `licenses/` | тексты лицензий источников |
 
-Собрать у себя: `python3 generator/build_lists.py` (сеть нужна); без сети — на снимке источников:
-`python3 generator/build_lists.py --from-dir СНИМОК --out ПАПКА`, где в `СНИМОК/<id источника>/<путь>` лежат файлы.
-Проверить, что отдают источники, ничего не собирая: `python3 generator/build_lists.py --probe-sources`.
+### Собрать у себя
 
-## Чего здесь нет и не будет
+```
+python3 -m unittest discover -s tests                     проверить программы
+python3 generator/build_lists.py --out ПАПКА --status -   собрать списки рядом, ничего здесь не меняя
+python3 generator/build_lists.py --probe-sources          только спросить источники
+python3 generator/scan_publish.py                         нет ли в файлах секретов
+```
 
-Ключей, подписок, паролей, адресов серверов проекта и данных клиентов. В репозиторий попадают только публичные источники и наши добавки
-(`data/additions.tsv`); добавки проект проверяет сам перед выкладкой. Перед каждым коммитом `scan_publish.py` дополнительно проверяет формат строк
-списков и ищет шаблоны секретов (ключи, ссылки прокси, UUID, пароли, токены, «голые» IP-адреса); при находке коммита нет.
+Ключей, подписок, паролей, адресов серверов и данных людей здесь нет и не будет: перед каждой выкладкой это проверяет `scan_publish.py`.
 
-У репозитория нет общей лицензии: данные собраны из источников со своими условиями, они перечислены в `SOURCES.md`.
+## In English
+
+Lists of services for UROBOROS routers: which site names and networks belong to Telegram, Discord, YouTube, ChatGPT and others, so that a router
+knows what to open through the VPN. There are 67 lists. They are built automatically every 6 hours, and the routers download them by themselves.
+
+**How they are built.** A GitHub Actions workflow asks eight public sources ([SOURCES.md](SOURCES.md)). Every name passes the rules of
+`data/guards.json`: no whole zones, no shared delivery networks or clouds, no roots of giant companies, no Russian banks, shops and state services,
+and no name that belongs to another service. When a list has changed, the manifest is signed (`usign`, the open key is `keys/lists.pub`) and
+published. The same signed files are at three addresses: raw.githubusercontent.com, jsDelivr and the one release of this repository. A router takes
+nothing without a right signature and downloads only the files that have changed.
+
+**When a source breaks.** A source that is down, sends something else, or is suddenly half as long or many times longer is replaced by its last good
+copy (`status/sources`); the other sources stay fresh and the routers lose nothing. After two days one issue is opened, and it is closed when the source
+is back. If the change is real, run the workflow by hand with the id of the source in `accept`.
+
+**Is it alive?** See `checked_at` in [`status/last_check.json`](status/last_check.json): the last successful check, written once a day even when the lists are
+the same. The time in `lists/manifest.json` is the last change of the lists.
+
+**Build it yourself.** `python3 generator/build_lists.py --out FOLDER --status -` needs Python 3 and nothing else.
+
+## Лицензии и спасибо / Licences and thanks
+
+Списки собраны из чужого труда. Спасибо / The lists stand on the work of others. Thank you:
+
+- [v2fly/domain-list-community](https://github.com/v2fly/domain-list-community): MIT, © 2018-2019 V2Ray ([text](licenses/v2fly-domain-list-community.txt))
+- [1andrevich/Re-filter-lists](https://github.com/1andrevich/Re-filter-lists): MIT, © 2024 Andrevich ([text](licenses/re-filter-lists.txt))
+- [ipverse/as-ip-blocks](https://github.com/ipverse/as-ip-blocks): CC0 1.0
+- [itdoginfo/allow-domains](https://github.com/itdoginfo/allow-domains): лицензии в репозитории нет, берём с указанием источника / no licence file, used with attribution
+- Telegram, Cloudflare, Amazon, DigitalOcean: свои адреса они публикуют сами / their own published address lists
+
+Общей лицензии у этого репозитория нет: у каждого источника свои условия, они в [SOURCES.md](SOURCES.md).
+There is no single licence for this repository: every source has its own terms, see [SOURCES.md](SOURCES.md).

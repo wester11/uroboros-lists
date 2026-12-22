@@ -7,7 +7,7 @@ import scan_publish as S
 AT = chr(64)
 SECRETS = {                    # put together here, so that this file itself is clean
     "key-block": "-" * 5 + "BEGIN PRIVATE KEY" + "-" * 5,
-    "proxy-link": "vle" + "ss://something-long" + AT + "host.example",
+    "proxy-link": "vless:" + "//something-long" + AT + "host.example",
     "credentials-in-url": "https://name:word" + AT + "host.example/",
     "secret-assignment": "pass" + "word = abcdefgh1234",
     "access-token": "gh" + "p_" + "a1" * 18,
