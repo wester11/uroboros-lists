@@ -182,7 +182,7 @@
    "allow": [".googleapis.com", "firebaseinstallations.googleapis.com", "gemini.gstatic.com", "stitch.withgoogle.com"],
    "names": [
     {"source": "allow-domains", "path": "Services/google_ai.lst", "as": "names"},
-    {"source": "v2fly", "path": "google-deepmind", "as": "v2fly"}
+    {"source": "v2fly", "path": "google-deepmind", "as": "v2fly", "skip": ["g.ai"]}
    ],
    "subnets": []
   },
