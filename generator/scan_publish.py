@@ -40,7 +40,7 @@ SIGNATURE = re.compile(rb"untrusted comment: [^\r\n]{0,200}\n[A-Za-z0-9+/]{99}=\
 SKIP_DIRS = {".git", "__pycache__", "node_modules", "_tmp"}
 TAKEN = re.compile(r"# taken \d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ\Z")
 COPY_FILE = re.compile(r"[a-z0-9][a-z0-9._-]{0,63}/[A-Za-z0-9._-]{1,200}\.txt\Z")
-CHECK_FIELDS = {"format", "checked_at", "lists_version", "files", "sources", "problems"}
+CHECK_FIELDS = {"format", "checked_at", "lists_version", "builds", "files", "sources", "problems"}
 MAX_TEXT = 8 * 1024 * 1024
 MAX_LIST_BYTES = 2 * 1024 * 1024    # one list, and all of them together: more a router refuses
 MIN_PREFIX = {4: 8, 6: 16}

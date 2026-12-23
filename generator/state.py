@@ -4,6 +4,7 @@
   or gives half of what it gave or twice as much at once, is replaced by this copy, so that the other sources of the same list stay fresh.
 * ``status/last_check.json``: when the sources were last checked with success, and what is broken since when. It is written anew when the lists
   or the problems changed and once a day when nothing did: a sign of life for people. Routers do not read it, and the manifest they read stays as it was.
+  Its ``builds`` are the times of the last builds: by them ``mirrors.py`` knows for how long a mirror has been behind.
 """
 
 from datetime import datetime, timedelta, timezone
@@ -15,6 +16,7 @@ from readers import network
 STAMP = "%Y-%m-%dT%H:%M:%SZ"
 HEAD = re.compile(r"# taken (\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ)\Z")
 GROWN_SPARE = 20                    # a short list may grow by this much without being suspicious
+BUILDS = 20                         # so many builds are remembered: at four a day five days, far more than a mirror may be late
 
 
 def stamp(when):
@@ -127,6 +129,13 @@ def read_check(path):
         return None
 
 
+def builds_of(check):
+    """The versions of the last builds, the oldest first. A check written before they were kept knows only the last one."""
+    known = (check or {}).get("builds")
+    known = [*(known if isinstance(known, list) else []), (check or {}).get("lists_version")]
+    return sorted({b for b in known if parse_stamp(b) is not None})
+
+
 def next_check(old, problems, now, *, version, files, sources, outage, lists_changed):
     """-> the new content of ``last_check.json``, or None when the old one still says it all.
 
@@ -137,8 +146,8 @@ def next_check(old, problems, now, *, version, files, sources, outage, lists_cha
     due = old is None or lists_changed or set(since) != set(problems) or (not outage and (checked is None or checked.date() != now.date()))
     if not due:
         return None
-    return {"format": 1, "checked_at": (old or {}).get("checked_at") if outage else stamp(now), "lists_version": version, "files": files,
-            "sources": sources, "problems": rows}
+    return {"format": 1, "checked_at": (old or {}).get("checked_at") if outage else stamp(now), "lists_version": version,
+            "builds": sorted({*builds_of(old), version})[-BUILDS:], "files": files, "sources": sources, "problems": rows}
 
 
 def write_check(path, check):

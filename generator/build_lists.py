@@ -9,8 +9,8 @@ its last good copy (``status/sources``): the other sources of the same list stay
 keeps the previous build when
   * a source it is built from is broken and there is no good copy of it;
   * the new file is empty, has less than half of the previous lines, or is larger than a router takes;
-  * a service would get more names than a router can check for the bypass (``MAX_SERVICE_NAMES``);
   * an address that must be covered (e.g. Telegram data centres) is not covered any more.
+A service gets at most as many names as a router can check for the bypass (``MAX_SERVICE_NAMES``): the names that came last wait outside.
 Every name of a source passes the guards (``guards.py``): no zones, no shared networks, no Russian banks, shops and state services, and no
 name of another service. The reasons go to the log (GitHub annotations with ``--annotations``) and to ``status/last_check.json``.
 A file that cannot be built and has no previous build is *missing*: the run ends with exit code 4 and the workflow commits nothing.
@@ -278,8 +278,11 @@ def get_url(url):
             req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT, "Accept": "text/plain, */*"})
             with open_url(req, timeout=30) as resp:
                 body = resp.read(MAX_SOURCE_BYTES + 1)
+                missing = resp.length
             if len(body) > MAX_SOURCE_BYTES:
                 raise SourceProblem("too-big")
+            if missing:                              # the connection broke off before the announced length; read(n) keeps silent about it
+                raise http.client.IncompleteRead(body, missing)
             return body
         except urllib.error.HTTPError as e:
             reason = f"http-{e.code}"
@@ -474,6 +477,27 @@ def separate(config, computed, previous):
     return sorted(f"{name} left out of {ident}: it belongs to {winner}" for (ident, name), winner in losers.items())
 
 
+def fit(config, computed, previous):
+    """A service with more names than a router can check gives up the ones that came last; the rest of its list stays fresh. -> [text]
+
+    Our own rows stay first, then what the last build had (also under a wider or a narrower name), then the new names, the shortest first."""
+    said = []
+    for ident in config.ids():
+        file = f"{ident}.domains"
+        lines = computed[file].lines
+        if config.entry(ident)["kind"] != "service" or len(lines) <= MAX_SERVICE_NAMES:
+            continue
+        own = [v for v, _ in config.additions.get(ident, {}).get("domain", [])]
+        had = read_lines(previous.get(file, b"").decode("utf-8", "replace"))
+        rank = lambda n: (0 if any(covers(n, o) for o in own) else 1 if any(covers(n, h) or covers(h, n) for h in had) else 2, n.count("."), n)
+        lines.sort(key=rank)
+        surplus = lines[MAX_SERVICE_NAMES:]
+        del lines[MAX_SERVICE_NAMES:]
+        lines.sort()
+        said.append(f"{file}: too many names, a router checks {MAX_SERVICE_NAMES} of one service; left out {len(surplus)}: {' '.join(sorted(surplus)[:20])}")
+    return said
+
+
 def text_of(lines):
     return "".join(line + "\n" for line in lines).encode("utf-8")
 
@@ -483,10 +507,10 @@ def count_lines(data):
 
 
 # ------------------------------------------------------------------------------------------------------------------------ publication
-def decide(computed, previous, services=(), accepted=()):
+def decide(computed, previous, accepted=()):
     """-> ({name: bytes} the files of the build, [kept], [missing], [degraded]).
 
-    ``services``: the files whose number of names is limited; ``accepted``: the files that may shrink (a person looked at the source)."""
+    ``accepted``: the files that may shrink (a person looked at the source)."""
     final, kept, missing, degraded = {}, [], [], []
     for name in sorted(computed):
         b = computed[name]
@@ -506,13 +530,11 @@ def decide(computed, previous, services=(), accepted=()):
             reason, detail = "shrunk", f"{count_lines(old)} -> {len(b.lines)} lines"
         elif len(new) > MAX_FILE_BYTES:
             reason, detail = "too-big", f"{len(new)} bytes"
-        elif name in services and len(b.lines) > MAX_SERVICE_NAMES:
-            reason, detail = "too-many", f"{len(b.lines)} names of one service, {MAX_SERVICE_NAMES} at most"
         if reason:
             if old is not None:
                 final[name] = old
                 kept.append({"file": name, "reason": reason, "detail": detail})
-            elif reason in ("source-failed", "invariant", "too-big", "too-many"):
+            elif reason in ("source-failed", "invariant", "too-big"):
                 missing.append({"file": name, "reason": reason, "detail": detail})
             continue
         if b.lines:
@@ -628,13 +650,13 @@ def build(root, out, fetch, now, log=print, annotations=False, status=None, acce
     previous, old_manifest = read_previous(out)
     add_rest(config, computed)
     warnings = separate(config, computed, previous)
-    services = {f"{i}.domains" for i in config.ids() if config.entry(i)["kind"] == "service"}
+    crowded = fit(config, computed, previous)
     may_shrink = {f"{i}.{kind}" for i, e in config.lists.items() for g in ("names", "subnets") for item in e.get(g, [])
                   if is_accepted((item["source"], label_of(item)), accept) for kind in ("domains", "subnets4", "subnets6")}
-    final, kept, missing, degraded = decide(computed, previous, services, may_shrink)
+    final, kept, missing, degraded = decide(computed, previous, may_shrink)
     stuck = [f"{k['file']}: {k['reason']} ({k['detail']})" for k in kept if k["reason"] != "source-failed"]
-    if stuck:
-        problems["lists"] = stuck                    # a list that stands still for a reason of ours: a person has to look at it
+    if stuck or crowded:
+        problems["lists"] = stuck + crowded          # a list that stands still or is too long for a reason of ours: a person has to look at it
     built_at = state.stamp(now)
     manifest = make_manifest(final, kept, degraded, warnings, built_at)
     if old_manifest is not None and same_but_time(old_manifest, manifest):
@@ -730,7 +752,8 @@ def main(argv=None):
     fetch = DirFetcher(args.from_dir) if args.from_dir else UrlFetcher(config.sources)
     if args.probe_sources:
         return probe(root, fetch)
-    look = (lambda: mirrors.check(get_url, out, now)) if args.mirrors else None
+    known = state.builds_of(state.read_check(status / "last_check.json")) if status else []
+    look = (lambda: mirrors.check(get_url, out, now, known)) if args.mirrors else None
     return build(root, out, fetch, now, annotations=args.annotations, status=status, accept=[a for a in args.accept if a], look=look)
 
 

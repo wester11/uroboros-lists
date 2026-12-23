@@ -26,6 +26,8 @@
   копия этого источника (папка `status/sources`). Остальные источники того же списка остаются свежими. Роутеры ничего не теряют.
 - Сменилась лицензия источника: он останавливается, пока её не прочитает человек.
 - Сломано больше двух дней: в репозитории сама открывается одна задача (Issues) и сама закрывается, когда всё заработало.
+- Один из трёх адресов для роутеров перестал обновляться (больше 30 часов отдаёт старую сборку): это тоже поломка, задача откроется так же.
+- У сервиса стало больше 64 имён (больше роутер не проверяет): прежние имена остаются, лишние новые ждут снаружи, пока человек не уберёт ненужные.
 - Источник действительно изменился: Actions → `build-lists` → Run workflow, в поле `accept` вписать его имя из `data/sources.json`.
 
 ### Работает ли сборка
@@ -78,7 +80,8 @@ nothing without a right signature and downloads only the files that have changed
 
 **When a source breaks.** A source that is down, sends something else, or is suddenly half as long or many times longer is replaced by its last good
 copy (`status/sources`); the other sources stay fresh and the routers lose nothing. After two days one issue is opened, and it is closed when the source
-is back. If the change is real, run the workflow by hand with the id of the source in `accept`.
+is back. The same happens when one of the three addresses keeps an old build for more than 30 hours. A router checks at most 64 names of one service:
+the names it has stay, the surplus new ones wait until a person has looked. If the change is real, run the workflow by hand with the id of the source in `accept`.
 
 **Is it alive?** See `checked_at` in [`status/last_check.json`](status/last_check.json): the last successful check, written once a day even when the lists are
 the same. The time in `lists/manifest.json` is the last change of the lists.

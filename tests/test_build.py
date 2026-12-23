@@ -183,12 +183,37 @@ class WhoseName(Repo):
 
 class Limits(Repo):
     def test_more_names_than_a_router_can_check(self):
+        many = [f"a{i:02}.example" for i in range(B.MAX_SERVICE_NAMES)]
         self.build()
-        before = self.names("beta.domains")
-        self.web["main", "beta.lst"] = lines("beta.example", "beta-cdn.example", *(f"beta{i}.example" for i in range(B.MAX_SERVICE_NAMES)))
+        self.web["main", "beta.lst"] = lines("beta.example", "beta-cdn.example", *many)
         self.assertEqual(self.build(T0 + HOUR, accept=["main"]), B.EXIT_OK)
-        self.assertEqual(self.names("beta.domains"), before)
-        self.assertEqual(self.check()["problems"][0]["source"], "lists")
+        full = self.names("beta.domains")
+        self.assertEqual(full, sorted(["beta.example", "beta-cdn.example", *many[:-2]]))               # what routers have stays, the rest is filled up
+        self.assertEqual(self.manifest()["kept"], [])
+        self.assertEqual(self.check()["problems"], [{"source": "lists", "since": "2026-12-01T13:00:00Z", "what": [
+            "beta.domains: too many names, a router checks 64 of one service; left out 2: a62.example a63.example"]}])
+        self.web["main", "beta.lst"] = lines("beta.example", "a-first.example", *many)
+        self.build(T0 + 2 * HOUR)
+        self.assertEqual(self.names("beta.domains"), sorted({*full, "a-first.example"} - {"beta-cdn.example"}))      # a full list still loses and gains
+        self.web["main", "beta.lst"] = lines("beta.example", *many[:40])
+        self.build(T0 + 3 * HOUR)
+        self.assertEqual(self.check()["problems"], [])
+
+    def test_of_too_many_names_the_ones_we_need_stay(self):
+        self.web["main", "beta.lst"] = lines("beta.example", "www.video.beta-long.example", "zoo.example")
+        self.build()
+        self.additions += "beta\tdomain\town.zebra.example\town\n"
+        self.web["main", "beta.lst"] = lines("beta.example", "beta-long.example", "www.zoo.example", *(f"a{i}.example" for i in range(B.MAX_SERVICE_NAMES)))
+        self.build(T0 + HOUR, accept=["main"])
+        self.assertEqual(len(self.names("beta.domains")), B.MAX_SERVICE_NAMES)
+        for name in ("own.zebra.example", "beta-long.example", "www.zoo.example"):     # our own row, a wider and a narrower name of what was there
+            self.assertIn(name, self.names("beta.domains"))
+
+    def test_a_common_list_may_be_long(self):
+        self.build()
+        self.web["main", "common.lst"] = lines(*(f"n{i}.example" for i in range(200)))
+        self.build(T0 + HOUR, accept=["main"])
+        self.assertEqual(len(self.names("common.domains")), 200)
 
     def test_an_address_that_must_be_covered(self):
         self.lists["lists"][0]["must_cover"] = ["198.51.100.7/32"]
