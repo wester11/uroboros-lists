@@ -2,9 +2,11 @@ import json
 import unittest
 
 from fake_github import FakeGitHub
-from helper import HOUR, Repo, T0, lines
+from helper import HOUR, ROOT, Repo, T0, lines
 import github_api
 import publish_release as P
+
+COPYRIGHT = {"v2fly/domain-list-community": "Copyright (c) 2018-2019 V2Ray", "1andrevich/Re-filter-lists": "Copyright (c) 2024 Andrevich"}
 
 
 class Release(Repo):
@@ -103,6 +105,26 @@ class Release(Repo):
         self.hub.releases[0]["immutable"] = True
         with self.assertRaisesRegex(ValueError, "immutable"):
             self.publish()
+
+    def test_the_licences_that_ask_for_it_go_along_with_the_lists(self):
+        self.publish()
+        text = self.hub.releases[0]["body"]
+        for s in json.loads((ROOT / "data" / "sources.json").read_text(encoding="utf-8"))["fetched"]:
+            if s["license"].startswith("MIT"):
+                self.assertIn(COPYRIGHT[s["title"]], text)
+                self.assertIn(s["homepage"], text)
+        self.assertEqual(text.count("The above copyright notice and this permission notice shall be included in all"), len(COPYRIGHT))
+        self.assertIn("SOURCES.md", text)
+
+    def test_the_text_of_a_release_that_is_there_already_is_renewed(self):
+        self.publish()
+        right, self.hub.releases[0]["body"] = self.hub.releases[0]["body"], "old words"
+        self.assertEqual(self.publish(), [])
+        self.assertEqual(self.hub.releases[0]["body"], right)
+        self.assertEqual([c[0] for c in self.hub.writes()], ["PATCH"])
+        self.hub.releases[0]["body"] = right.replace("\n", "\r\n").strip()             # as GitHub may give it back
+        self.publish()
+        self.assertEqual(self.hub.writes(), [])
 
     def test_a_file_that_is_not_the_one_of_the_manifest_goes_nowhere(self):
         (self.out / "beta.domains").write_bytes(b"other.example\n")

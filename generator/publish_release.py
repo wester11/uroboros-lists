@@ -17,6 +17,7 @@ import argparse
 import hashlib
 import json
 from pathlib import Path
+import re
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))        # «python -I» leaves the folder of the script out
@@ -27,11 +28,26 @@ ROOT = Path(__file__).resolve().parents[1]
 TAG = "lists"
 NEW = ".new"                                       # the end of a temporary name
 LAST = ("manifest.json.sig", "manifest.json")      # change their names after all the others
-BODY = """Списки сервисов для роутеров UROBOROS: то же самое, что в папке `lists/`, с той же подписью.
+ABOUT = """Списки сервисов для роутеров UROBOROS: то же самое, что в папке `lists/`, с той же подписью.
 Выпуск один и всегда последний: его файлы обновляет сборка. Роутер берёт их отсюда, когда другие адреса не отвечают.
 
 The service lists for UROBOROS routers: the same signed files as in `lists/`. There is one release, the workflow replaces its files.
+
+## Лицензии / Licences
+
+Списки собраны из открытых источников, условия каждого записаны в [SOURCES.md](https://github.com/wester11/uroboros-lists/blob/main/SOURCES.md).
+The lists are made from public sources; the terms of each are in [SOURCES.md](https://github.com/wester11/uroboros-lists/blob/main/SOURCES.md).
 """
+
+
+def about(root=ROOT):
+    """The text of the release: what it is, and the licence of every source that asks for its notice to go along with the data (``licenses/``)."""
+    text = ABOUT
+    for source in json.loads((root / "data" / "sources.json").read_text(encoding="utf-8"))["fetched"]:
+        named = re.search(r"licenses/[a-z0-9.-]+\.txt", source["license"])
+        if named:
+            text += f"\n### [{source['title']}]({source['homepage']})\n\n```\n{(root / named.group(0)).read_text(encoding='utf-8').strip()}\n```\n"
+    return text
 
 
 def wanted(folder):
@@ -63,14 +79,17 @@ def find(gh):
 
 
 def publish(gh, files, log=print):
-    release = find(gh)
+    release, text = find(gh), about()
     if release is None:
-        release = gh.call("POST", "/releases", {"tag_name": TAG, "target_commitish": "main", "name": "Lists", "body": BODY, "draft": True,
+        release = gh.call("POST", "/releases", {"tag_name": TAG, "target_commitish": "main", "name": "Lists", "body": text, "draft": True,
                                                 "prerelease": False})
         log("the release is made")
     if release.get("immutable"):
         raise ValueError("the release is immutable: its files cannot be replaced (Settings, «immutable releases» must be off)")
     base, assets = f"/releases/{release['id']}", {}
+    if (release.get("body") or "").replace("\r\n", "\n").strip() != text.strip():
+        gh.call("PATCH", base, {"body": text})
+        log("the text of the release is renewed")
     for a in gh.pages(f"/releases/{release['id']}/assets"):
         assets[a["name"]] = a
     remove = lambda a: gh.call("DELETE", f"/releases/assets/{a['id']}", ok=(404,))
