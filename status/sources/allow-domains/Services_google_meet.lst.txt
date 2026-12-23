@@ -1,0 +1,6 @@
+# taken 2026-12-23T10:02:40Z
+hangouts.googleapis.com
+meet.google.com
+meetings.clients6.google.com
+meetings.googleapis.com
+stream.meet.google.com

@@ -1,0 +1,7 @@
+# taken 2026-12-23T10:02:40Z
+affinity-beta.s3.amazonaws.com
+affinity-lessons.s3.amazonaws.com
+affinity.api.serifservices.com
+affinity.studio
+canva.com
+canvastatus.com

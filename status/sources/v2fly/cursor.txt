@@ -1,0 +1,6 @@
+# taken 2026-12-23T10:02:40Z
+cursor-cdn.com
+cursor.com
+cursor.sh
+cursorapi.com
+cursorvm.com

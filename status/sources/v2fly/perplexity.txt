@@ -1,0 +1,6 @@
+# taken 2026-12-23T10:02:40Z
+perplexity.ai
+perplexity.com
+ppl-ai-file-upload.s3.amazonaws.com
+pplx-res.cloudinary.com
+pplx.ai

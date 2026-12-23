@@ -1,0 +1,5 @@
+# taken 2026-12-23T10:02:40Z
+cdnjs.com
+cloudflare.com
+cloudflarestatus.com
+one.one.one.one

@@ -1,0 +1,19 @@
+{
+ "format": 1,
+ "checked_at": "2026-12-23T10:02:40Z",
+ "lists_version": "2026-12-23T10:02:40Z",
+ "builds": [
+  "2026-12-23T10:02:40Z"
+ ],
+ "files": 95,
+ "sources": 8,
+ "problems": [
+  {
+   "source": "mirror:release",
+   "since": "2026-12-23T10:02:40Z",
+   "what": [
+    "http-404"
+   ]
+  }
+ ]
+}

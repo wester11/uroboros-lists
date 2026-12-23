@@ -1,0 +1,5 @@
+# taken 2026-12-23T10:02:40Z
+qr.ae
+quora.com
+quoracdn.net
+www.quora.com.cdn.cloudflare.net

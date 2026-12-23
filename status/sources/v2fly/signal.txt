@@ -1,0 +1,9 @@
+# taken 2026-12-23T10:02:40Z
+signal.art
+signal.group
+signal.link
+signal.me
+signal.org
+signal.tube
+signalusers.org
+whispersystems.org
