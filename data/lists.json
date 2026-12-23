@@ -159,7 +159,7 @@
   {
    "id": "chatgpt",
    "kind": "service",
-   "allow": ["openai.com.cdn.cloudflare.net", "chat.openai.com.cdn.cloudflare.net", "openaiapi-site.azureedge.net", "production-openaicom-storage.azureedge.net", "openaiassets.blob.core.windows.net", "openaicomproductionae4b.blob.core.windows.net", "openaicom.imgix.net", "chatgpt.livekit.cloud", "host.livekit.cloud", "turn.livekit.cloud"],
+   "allow": ["openai.com.cdn.cloudflare.net", "chat.openai.com.cdn.cloudflare.net", "openaiapi-site.azureedge.net", "production-openaicom-storage.azureedge.net", "openaiassets.blob.core.windows.net", "openaicomproductionae4b.blob.core.windows.net", "openaicom.imgix.net", "chatgpt.livekit.cloud"],
    "names": [
     {"source": "allow-domains", "path": "Categories/geoblock.lst", "as": "names", "only": ["openai.com", "chatgpt.com", "oaistatic.com", "oaiusercontent.com", "sora.com", "chat.openai.com.cdn.cloudflare.net", "production-openaicom-storage.azureedge.net"]},
     {"source": "v2fly", "path": "openai", "as": "v2fly"}

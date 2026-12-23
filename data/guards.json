@@ -123,7 +123,7 @@
   "linodeobjects.com": ["^[a-z]{2}-[a-z0-9-]+$", "^ip$"],
   "linodeusercontent.com": ["^[a-z]{2}-[a-z0-9-]+$", "^ip$"],
   "list-manage.com": [],
-  "livekit.cloud": [],
+  "livekit.cloud": ["^(host|turn)$"],
   "lldns.net": [],
   "llnwd.net": [],
   "llnwi.net": [],

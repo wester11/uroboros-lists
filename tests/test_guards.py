@@ -36,6 +36,11 @@ class Rules(unittest.TestCase):
         self.assertIsNone(self.refused(name, COMMON))
         self.assertEqual(self.refused("akamaized.net", {**SERVICE, "allow": [".akamaized.net"]}), "shared")
 
+    def test_the_common_hosts_of_a_call_service_belong_to_all_its_customers(self):
+        for entry in (SERVICE, COMMON, {**SERVICE, "allow": [".livekit.cloud"]}):
+            for name in ("livekit.cloud", "turn.livekit.cloud", "host.livekit.cloud"):
+                self.assertEqual(self.refused(name, entry), "shared", name)
+
     def test_russian_banks_shops_and_state_services(self):
         for name in ("sberbank.ru", "online.sberbank.ru", "gosuslugi.ru", "www.gosuslugi.ru", "ozon.ru", "wildberries.ru", "yandex.net", "vk.com"):
             self.assertEqual(self.refused(name, COMMON), "russian", name)
@@ -72,6 +77,10 @@ class OurDefinitions(unittest.TestCase):
                 import re
                 text = ROOT / re.search(r"licenses/[a-z0-9.-]+\.txt", s["license"]).group(0)
                 self.assertEqual(hashlib.sha256(text.read_bytes().replace(b"\r\n", b"\n")).hexdigest(), s["license_file"]["sha256"], s["id"])
+
+    def test_chatgpt_takes_its_own_name_of_livekit_and_not_everybodys(self):
+        why = {n: self.config.guards.refuse(n, self.config.entry("chatgpt")) for n in ("chatgpt.livekit.cloud", "host.livekit.cloud", "turn.livekit.cloud")}
+        self.assertEqual(why, {"chatgpt.livekit.cloud": None, "host.livekit.cloud": "shared", "turn.livekit.cloud": "shared"})
 
     def test_the_kinds_are_known(self):
         for (source, label), item in self.config.inputs().items():
