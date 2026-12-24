@@ -1,4 +1,4 @@
-# taken 2026-12-23T10:02:40Z
+# taken 2026-12-24T19:01:29Z
 redd.it
 reddit.app.link
 reddit.com
@@ -11,3 +11,4 @@ redditmedia.com
 redditspace.com
 redditstatic.com
 redditstatus.com
+reddituploads.com

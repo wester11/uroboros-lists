@@ -1,4 +1,4 @@
-# taken 2026-12-23T10:02:40Z
+# taken 2026-12-24T19:01:29Z
 1440.space
 1917live.red
 1c-bitrix.ru
@@ -457,6 +457,7 @@ de-rt.org
 de-rtnews.com
 de-rtnews.net
 delivery-club.ru
+delta-dubbing.online
 deltacredit.ru
 depository.ru
 derbent.ru

@@ -1,4 +1,5 @@
-# taken 2026-12-23T10:02:40Z
+# taken 2026-12-24T19:01:29Z
+ai.dev
 ai.google.dev
 ai.studio
 aicode.clients.google.com
@@ -11,6 +12,8 @@ alkalicore-pa.clients.google.com
 alkalicore-pa.clients6.google.com
 alkalimakersuite-pa.clients.google.com
 alkalimakersuite-pa.clients6.google.com
+alkalimakersuiteapplets.pa.clients.google.com
+alkalimakersuiteapplets.pa.clients6.google.com
 antigravity-pa.googleapis.com
 antigravity-unleash.goog
 antigravity.google

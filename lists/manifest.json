@@ -1,7 +1,7 @@
 {
  "format": 1,
- "version": "2026-12-23T10:02:40Z",
- "built_at": "2026-12-23T10:02:40Z",
+ "version": "2026-12-24T19:01:29Z",
+ "built_at": "2026-12-24T19:01:29Z",
  "generator": "build_lists.py/2",
  "files": {
   "canva.domains": {
@@ -255,9 +255,9 @@
    "bytes": 10
   },
   "gemini.domains": {
-   "sha256": "5e67d063fbded194aadf82d51e56ce01f37134bc6ae648798628e6c6693f9f97",
-   "lines": 54,
-   "bytes": 1281
+   "sha256": "eaf797a44b91f2e90d01a22468f411a11e6664ff30bbf66d4a88b27fd1c9c5df",
+   "lines": 56,
+   "bytes": 1334
   },
   "github.domains": {
    "sha256": "db50099cf8a463d14ca4ffba5d6985d5140e55e1716c1992c5900d894ae8785a",
