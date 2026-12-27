@@ -1,6 +1,6 @@
 {
  "format": 1,
- "checked_at": "2026-12-27T06:09:16Z",
+ "checked_at": "2026-12-27T13:43:57Z",
  "lists_version": "2026-12-24T19:01:29Z",
  "builds": [
   "2026-12-23T10:02:40Z",
@@ -8,13 +8,5 @@
  ],
  "files": 95,
  "sources": 8,
- "problems": [
-  {
-   "source": "allow-domains",
-   "since": "2026-12-27T06:09:16Z",
-   "what": [
-    "Categories/geoblock.lst: http-503"
-   ]
-  }
- ]
+ "problems": []
 }
