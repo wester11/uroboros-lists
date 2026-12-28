@@ -1,4 +1,4 @@
-# taken 2026-12-24T19:01:29Z
+# taken 2026-12-28T07:05:20Z
 ai.dev
 ai.google.dev
 ai.studio
@@ -57,6 +57,8 @@ opal.google
 opal.google.com
 proactivebackend-pa.googleapis.com
 robinfrontend-pa.googleapis.com
+stitch.google.com
+stitch.googleapis.com
 stitch.withgoogle.com
 webchannel-alkalimakersuite-pa.clients.google.com
 webchannel-alkalimakersuite-pa.clients6.google.com

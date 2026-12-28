@@ -1,4 +1,4 @@
-# taken 2026-12-24T19:01:29Z
+# taken 2026-12-28T07:05:20Z
 1440.space
 1917live.red
 1c-bitrix.ru
@@ -1295,6 +1295,7 @@ oknovrossiu.ru
 okolo.app
 oktadm.ru
 oktech.ru
+omgtu.ru
 oms.karelia.ru
 omsk.ru
 omskportal.ru
