@@ -1,4 +1,4 @@
-# taken 2026-12-28T07:05:20Z
+# taken 2026-12-29T07:29:32Z
 ai.dev
 ai.google.dev
 ai.studio
@@ -41,6 +41,7 @@ geminiweb-pa.clients6.google.com
 gemma.ai
 generativeai.google
 generativelanguage.googleapis.com
+google.ai
 jules.google
 jules.google.com
 labs.google
