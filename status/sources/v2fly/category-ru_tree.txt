@@ -1,4 +1,4 @@
-# taken 2026-12-30T06:55:24Z
+# taken 2026-12-31T06:57:50Z
 1440.space
 1917live.red
 1c-bitrix.ru
@@ -1974,6 +1974,7 @@ trudvsem.ru
 tsaritsyn.ru
 tsbnk.ru
 tsk.ru
+tt.ru
 ttc-net.ru
 ttk.ru
 ttkdv.ru
