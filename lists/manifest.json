@@ -1,7 +1,7 @@
 {
  "format": 1,
- "version": "2026-12-30T23:24:06Z",
- "built_at": "2026-12-30T23:24:06Z",
+ "version": "2027-01-01T20:11:27Z",
+ "built_at": "2027-01-01T20:11:27Z",
  "generator": "build_lists.py/2",
  "files": {
   "canva.domains": {
@@ -80,9 +80,9 @@
    "bytes": 266
   },
   "community_geoblock.domains": {
-   "sha256": "87f3245e893358566c1d67a681d841c31ab153c68c2387baab375d9cc1606d29",
-   "lines": 587,
-   "bytes": 8505
+   "sha256": "83d4dfc784e46198bcf83aeb415ec56abe78845b104c709d35f5882665e80bd1",
+   "lines": 588,
+   "bytes": 8519
   },
   "community_google_meet.domains": {
    "sha256": "61ba4fb85b9ce87f01feff16fa6b899603d8a03cfde0332a46bf06bd91f16142",

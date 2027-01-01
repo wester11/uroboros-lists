@@ -1,4 +1,4 @@
-# taken 2026-12-23T10:02:40Z
+# taken 2027-01-01T20:11:27Z
 4pda.ru
 4pda.to
 a360.co
@@ -247,9 +247,11 @@ helm.releases.hashicorp.com
 help.elevenlabs.io
 help.instagram.com
 host.livekit.cloud
+hybrid-analysis.com
 hyperhost.ua
 hyperlapse.instagram.com
 i.instagram.com
+iappscert.com
 ichef.bbci.co.uk
 id.cisco.com
 iichan.hk
