@@ -1,4 +1,4 @@
-# taken 2027-01-01T07:22:30Z
+# taken 2027-01-02T06:52:18Z
 1440.space
 1917live.red
 1c-bitrix.ru
@@ -697,6 +697,7 @@ gismeteo.ru
 gismeteo.st
 gitverse.ru
 gks.ru
+glinka.app
 gogettaxi.org
 goicq.org
 goodline.info
